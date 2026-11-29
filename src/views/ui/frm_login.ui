@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QDialog" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>560</width><height>250</height></rect></property>
+  <property name="windowTitle"><string>Inicio de Sesión - Bodega D&amp;T</string></property>
+  <widget class="QLabel" name="lbl_titulo">
+   <property name="geometry"><rect><x>20</x><y>16</y><width>520</width><height>34</height></rect></property>
+   <property name="text"><string>BODEGA D&amp;T — CONTROL DE ACCESO</string></property>
+   <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+   <property name="alignment"><set>Qt::AlignCenter</set></property>
+  </widget>
+  <widget class="QLabel" name="lbl_usuario">
+   <property name="geometry"><rect><x>60</x><y>72</y><width>140</width><height>30</height></rect></property>
+   <property name="text"><string>DNI:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_usuario">
+   <property name="geometry"><rect><x>200</x><y>72</y><width>300</width><height>30</height></rect></property>
+   <property name="maxLength"><number>8</number></property>
+   <property name="placeholderText"><string>Ej. 12345678</string></property>
+  </widget>
+  <widget class="QLabel" name="lbl_password">
+   <property name="geometry"><rect><x>60</x><y>116</y><width>140</width><height>30</height></rect></property>
+   <property name="text"><string>Contraseña:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_password">
+   <property name="geometry"><rect><x>200</x><y>116</y><width>300</width><height>30</height></rect></property>
+   <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+  </widget>
+  <widget class="QPushButton" name="btn_ingresar">
+   <property name="geometry"><rect><x>200</x><y>170</y><width>300</width><height>38</height></rect></property>
+   <property name="text"><string>Ingresar al Sistema</string></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

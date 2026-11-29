@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>EmpleadoFormDialog</class>
+ <widget class="QDialog" name="EmpleadoFormDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>460</width><height>554</height></rect></property>
+  <property name="windowTitle"><string>Registro de empleado</string></property>
+  <widget class="QLabel" name="lbl_titulo">
+   <property name="geometry"><rect><x>20</x><y>10</y><width>420</width><height>28</height></rect></property>
+   <property name="text"><string>REGISTRO DE EMPLEADO</string></property>
+   <property name="font"><font><pointsize>13</pointsize><bold>true</bold></font></property>
+  </widget>
+  <widget class="QLabel" name="lbl_dni">
+   <property name="geometry"><rect><x>20</x><y>50</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>DNI:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_dni">
+   <property name="geometry"><rect><x>20</x><y>72</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_nombres">
+   <property name="geometry"><rect><x>20</x><y>112</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Nombres:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_nombres">
+   <property name="geometry"><rect><x>20</x><y>134</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_apellidos">
+   <property name="geometry"><rect><x>20</x><y>174</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Apellidos:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_apellidos">
+   <property name="geometry"><rect><x>20</x><y>196</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_telefono">
+   <property name="geometry"><rect><x>20</x><y>236</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Teléfono (opcional):</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_telefono">
+   <property name="geometry"><rect><x>20</x><y>258</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_correo">
+   <property name="geometry"><rect><x>20</x><y>298</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Correo (opcional):</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_correo">
+   <property name="geometry"><rect><x>20</x><y>320</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_rol">
+   <property name="geometry"><rect><x>20</x><y>360</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Rol:</string></property>
+  </widget>
+  <widget class="QComboBox" name="cbo_rol">
+   <property name="geometry"><rect><x>20</x><y>382</y><width>420</width><height>30</height></rect></property>
+   <item><property name="text"><string>CAJERO</string></property></item>
+   <item><property name="text"><string>ALMACENERO</string></property></item>
+   <item><property name="text"><string>ADMINISTRADOR</string></property></item>
+  </widget>
+  <widget class="QLabel" name="lbl_clave">
+   <property name="geometry"><rect><x>20</x><y>422</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Contraseña:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_clave">
+   <property name="geometry"><rect><x>20</x><y>444</y><width>420</width><height>30</height></rect></property>
+   <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+  </widget>
+  <widget class="QPushButton" name="btn_guardar">
+   <property name="geometry"><rect><x>20</x><y>498</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Guardar</string></property>
+  </widget>
+  <widget class="QPushButton" name="btn_cancelar">
+   <property name="geometry"><rect><x>240</x><y>498</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Cancelar</string></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
