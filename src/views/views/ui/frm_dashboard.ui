@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>960</width><height>580</height></rect></property>
+  <property name="windowTitle"><string>Tablero Gerencial de Inventario</string></property>
+  <layout class="QVBoxLayout" name="lay_principal">
+   <item>
+    <layout class="QHBoxLayout" name="lay_cabecera">
+     <item>
+      <widget class="QLabel" name="lbl_titulo">
+       <property name="text"><string>Tablero Gerencial y Estadísticas de Inventario</string></property>
+       <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacer_cabecera">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btn_nuevo_tx">
+       <property name="text"><string>+ Registrar Producto (TX)</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grp_filtros">
+     <property name="title"><string>Filtros Dinámicos de Segmentación</string></property>
+     <layout class="QHBoxLayout" name="lay_filtros">
+      <item><widget class="QLabel" name="lbl_categoria"><property name="text"><string>Categoría:</string></property></widget></item>
+      <item><widget class="QComboBox" name="cbo_categoria"/></item>
+      <item><widget class="QLabel" name="lbl_precio"><property name="text"><string>Precio:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_rango_precio">
+        <item><property name="text"><string>TODOS</string></property></item>
+        <item><property name="text"><string>Hasta S/ 5</string></property></item>
+        <item><property name="text"><string>S/ 5 a S/ 10</string></property></item>
+        <item><property name="text"><string>Más de S/ 10</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QCheckBox" name="chk_stock_bajo"><property name="text"><string>Mostrar solo productos con stock bajo</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="lay_kpis">
+     <item>
+      <widget class="QFrame" name="frame_kpi_total">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_total">
+        <item><widget class="QLabel" name="lbl_tit_total"><property name="text"><string>TOTAL PRODUCTOS</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_total"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="frame_kpi_normal">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_normal">
+        <item><widget class="QLabel" name="lbl_tit_normal"><property name="text"><string>STOCK NORMAL</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_normal"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="frame_kpi_bajo">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_bajo">
+        <item><widget class="QLabel" name="lbl_tit_bajo"><property name="text"><string>STOCK BAJO</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_bajo"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="frame_kpi_valor">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_valor">
+        <item><widget class="QLabel" name="lbl_tit_valor"><property name="text"><string>VALOR DEL INVENTARIO (S/)</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_valor"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="lay_graficos">
+     <item>
+      <widget class="QGroupBox" name="frame_grafico_estado">
+       <property name="title"><string>Estado del Stock (%)</string></property>
+       <property name="minimumSize"><size><width>0</width><height>260</height></size></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="frame_grafico_categorias">
+       <property name="title"><string>Productos por Categoría</string></property>
+       <property name="minimumSize"><size><width>0</width><height>260</height></size></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

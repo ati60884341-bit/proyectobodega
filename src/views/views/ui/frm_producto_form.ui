@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ProductoFormDialog</class>
+ <widget class="QDialog" name="ProductoFormDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>460</width><height>492</height></rect></property>
+  <property name="windowTitle"><string>Registro de producto</string></property>
+  <widget class="QLabel" name="lbl_titulo">
+   <property name="geometry"><rect><x>20</x><y>10</y><width>420</width><height>28</height></rect></property>
+   <property name="text"><string>REGISTRO DE PRODUCTO</string></property>
+   <property name="font"><font><pointsize>13</pointsize><bold>true</bold></font></property>
+  </widget>
+  <widget class="QLabel" name="lbl_codigo_barras">
+   <property name="geometry"><rect><x>20</x><y>50</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Código de barras (opcional):</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_codigo_barras">
+   <property name="geometry"><rect><x>20</x><y>72</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_nombre_producto">
+   <property name="geometry"><rect><x>20</x><y>112</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Nombre del producto:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_nombre_producto">
+   <property name="geometry"><rect><x>20</x><y>134</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_precio_producto">
+   <property name="geometry"><rect><x>20</x><y>174</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Precio de venta (S/):</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_precio_producto">
+   <property name="geometry"><rect><x>20</x><y>196</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_stock_actual">
+   <property name="geometry"><rect><x>20</x><y>236</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Stock actual:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_stock_actual">
+   <property name="geometry"><rect><x>20</x><y>258</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_stock_minimo">
+   <property name="geometry"><rect><x>20</x><y>298</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Stock mínimo:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_stock_minimo">
+   <property name="geometry"><rect><x>20</x><y>320</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_categoria_id">
+   <property name="geometry"><rect><x>20</x><y>360</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Categoría:</string></property>
+  </widget>
+  <widget class="QComboBox" name="cbo_categoria_id">
+   <property name="geometry"><rect><x>20</x><y>382</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QPushButton" name="btn_guardar">
+   <property name="geometry"><rect><x>20</x><y>436</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Guardar</string></property>
+  </widget>
+  <widget class="QPushButton" name="btn_cancelar">
+   <property name="geometry"><rect><x>240</x><y>436</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Cancelar</string></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
