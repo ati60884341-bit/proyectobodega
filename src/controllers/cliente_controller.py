@@ -105,3 +105,21 @@ class ClienteController:
         telefono = telefono or None                 # vacío se guarda como NULL
         correo = correo or None                 # vacío se guarda como NULL
         return tipo_documento, numero_documento, nombre_completo, telefono, correo, limite_credito
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte con filtros multinivel
+    # ------------------------------------------------------------------
+    def filtrar_reporte(self, tipo_documento: str, activos: bool, con_deuda: bool, criterio: str) -> list:
+        # Convertimos cada CheckBox (True/False) a 1 / 0 para MySQL
+        activos_int = 1 if activos else 0
+        con_deuda_int = 1 if con_deuda else 0
+        return self._modelo.filtrar_multinivel(tipo_documento, activos_int, con_deuda_int, (criterio or '').strip())
+
+    # ------------------------------------------------------------------
+    # [Semana 27] Tablero Gerencial
+    # ------------------------------------------------------------------
+    def obtener_estadisticas_dashboard(self, tipo_documento: str, activos: bool, con_deuda: bool) -> dict:
+        # Traduce cada CheckBox (True/False) a entero (1/0) para MySQL
+        activos_int = 1 if activos else 0
+        con_deuda_int = 1 if con_deuda else 0
+        return self._modelo.obtener_estadisticas_dashboard(tipo_documento, activos_int, con_deuda_int)

@@ -125,3 +125,26 @@ class CategoriaModel:
                 cursor.close()
             if conexion and conexion.is_connected():
                 conexion.close()
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte: filtro multinivel (combinación de filtros en un solo SP)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def filtrar_multinivel(uso, criterio) -> List[Dict[str, Any]]:
+        """[Semana 25] Ejecuta sp_categorias_filtrar_multinivel con parámetros en tupla (protegido contra SQL Injection)."""
+        conexion = None
+        cursor = None
+        try:
+            conexion = ConexionBD.obtener_conexion()
+            cursor = conexion.cursor(dictionary=True)
+            cursor.callproc('sp_categorias_filtrar_multinivel', (uso, criterio,))
+            for resultado in cursor.stored_results():
+                return resultado.fetchall()
+            return []
+        except Exception as error:
+            raise BodegaException(f"Error en DAO al filtrar el reporte: {error}")
+        finally:
+            if cursor:
+                cursor.close()
+            if conexion and conexion.is_connected():
+                conexion.close()

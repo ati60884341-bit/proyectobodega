@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>560</height></rect></property>
+  <property name="windowTitle"><string>Reporte de Clientes</string></property>
+  <layout class="QVBoxLayout" name="lay_principal">
+   <item>
+    <widget class="QLabel" name="lbl_titulo">
+     <property name="text"><string>REPORTE DE CLIENTES</string></property>
+     <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grp_filtros">
+     <property name="title"><string>Filtros Multinivel</string></property>
+     <layout class="QHBoxLayout" name="lay_filtros">
+      <item><widget class="QLabel" name="lbl_tipo_documento"><property name="text"><string>Documento:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_tipo_documento">
+        <item><property name="text"><string>TODOS</string></property></item>
+        <item><property name="text"><string>DNI</string></property></item>
+        <item><property name="text"><string>RUC</string></property></item>
+        <item><property name="text"><string>CE</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QCheckBox" name="chk_activos"><property name="text"><string>Solo activos</string></property></widget></item>
+      <item><widget class="QCheckBox" name="chk_con_deuda"><property name="text"><string>Solo con deuda</string></property></widget></item>
+      <item><widget class="QLineEdit" name="txt_buscar"><property name="placeholderText"><string>Buscar por documento o nombre...</string></property></widget></item>
+      <item><widget class="QPushButton" name="btn_limpiar"><property name="text"><string>Limpiar</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tbl_reporte">
+     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+     <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+     <property name="alternatingRowColors"><bool>true</bool></property>
+     <column><property name="text"><string>Tipo</string></property></column>
+     <column><property name="text"><string>Documento</string></property></column>
+     <column><property name="text"><string>Nombre completo</string></property></column>
+     <column><property name="text"><string>Límite S/</string></property></column>
+     <column><property name="text"><string>Deuda S/</string></property></column>
+     <column><property name="text"><string>Disponible S/</string></property></column>
+     <column><property name="text"><string>Estado</string></property></column>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="lbl_contador"><property name="text"><string></string></property></widget></item>
+   <item>
+    <widget class="QLabel" name="lbl_detalle">
+     <property name="text"><string>Sin selección activa.</string></property>
+     <property name="font"><font><bold>true</bold></font></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

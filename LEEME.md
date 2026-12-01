@@ -1,0 +1,33 @@
+# Bodega D&T — Sistema de Gestión Comercial y Control de Abastecimiento
+PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su comentario `# [Semana N]`.
+
+## Cómo ejecutar
+1. MySQL Workbench, en orden: `sql/01_bd_bodega.sql` → `02_procedimientos.sql` → `03_procedimientos_s20_s23.sql` → `04_dashboard_s27.sql` → `05_reportes_s25_s26.sql`
+2. `python -m venv .venv` → `.venv\Scripts\Activate.ps1` → `pip install -r requirements.txt`
+3. Tu contraseña de MySQL en `src/database/conexion_bd.py`
+4. `python src/main.py` → DNI **12345678** / **admin123** (ADMINISTRADOR) · 87654321 / caja123 (CAJERO: no ve Empleados)
+
+## Quién presenta qué
+| Integrante | S18–S23 (CRUD) | S25–S26 (Reporte) | S27 (Tablero) |
+|---|---|---|---|
+| Tejeda | `main_empleados.py` + login | `main_reporte_empleados.py` | `main_dashboard_empleado.py` |
+| Rioja | `main_productos.py` | `main_reporte_productos.py` | `main_dashboard.py` (Inventario) |
+| Soto | `main_categorias.py` | `main_reporte_categorias.py` | combo de categorías y barras del Tablero de Inventario |
+| Neyra | `main_proveedores.py` | `main_reporte_proveedores.py` | `main_dashboard_proveedor.py` |
+| Caicay | `main_clientes.py` | `main_reporte_clientes.py` | `main_dashboard_cliente.py` |
+| Rioja + Tejeda | Módulo 5: ventas y transacciones (en proceso) | | |
+
+## Semanas
+| Semana | Qué se implementó |
+|---|---|
+| 18 | BCrypt (`gensalt(rounds=12)` y `checkpw`) |
+| 19 | Conexión, excepciones, entidades, DAO, login modal, ventana principal con menús |
+| 20 | Listar / buscar (Top 20), ID oculto `setData(99, id)` |
+| 21 | Registrar en transacción con `OUT p_id_generado`, formulario modal (Nuevo) |
+| 22 | `obtener_por_id`, actualizar en transacción ACID, formulario (Editar) |
+| 23 | Eliminar físico → baja lógica si hay historial (1451), confirmación con "No" por defecto |
+| 25 | Reportes con filtros multinivel (`sp_*_filtrar_multinivel`) — menú **Reportes** |
+| 26 | Debounce 450 ms, botón Limpiar (`blockSignals`), ordenamiento seguro, semáforo, contador y ficha rápida |
+| 27 | Tableros gerenciales: KPIs, pastel y barras (QtCharts) + botón TX — menú **Tableros** |
+
+Si cambias un `.ui` en Qt Designer: `pyside6-uic src/views/ui/frm_X.ui -o src/views/frm_X_ui.py`

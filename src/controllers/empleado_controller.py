@@ -115,3 +115,19 @@ class EmpleadoController:
         telefono = telefono or None                 # vacío se guarda como NULL
         correo = correo or None                 # vacío se guarda como NULL
         return dni, nombres, apellidos, telefono, correo, rol
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte con filtros multinivel
+    # ------------------------------------------------------------------
+    def filtrar_reporte(self, rol: str, activos: bool, criterio: str) -> list:
+        # Convertimos cada CheckBox (True/False) a 1 / 0 para MySQL
+        activos_int = 1 if activos else 0
+        return self._modelo.filtrar_multinivel(rol, activos_int, (criterio or '').strip())
+
+    # ------------------------------------------------------------------
+    # [Semana 27] Tablero Gerencial
+    # ------------------------------------------------------------------
+    def obtener_estadisticas_dashboard(self, rol: str, contacto: str, activos: bool) -> dict:
+        # Traduce cada CheckBox (True/False) a entero (1/0) para MySQL
+        activos_int = 1 if activos else 0
+        return self._modelo.obtener_estadisticas_dashboard(rol, contacto, activos_int)

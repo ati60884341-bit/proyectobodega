@@ -3,7 +3,7 @@
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
   <property name="geometry"><rect><x>0</x><y>0</y><width>900</width><height>520</height></rect></property>
-  <property name="windowTitle"><string>Bodega D&amp;T — Módulo 4: Clientes</string></property>
+  <property name="windowTitle"><string>Bodega D&amp;T — Sistema de Gestión Comercial y Control de Abastecimiento</string></property>
   <widget class="QWidget" name="centralwidget">
    <widget class="QLabel" name="lbl_bienvenida">
     <property name="geometry"><rect><x>40</x><y>190</y><width>820</width><height>40</height></rect></property>
@@ -13,7 +13,7 @@
    </widget>
    <widget class="QLabel" name="lbl_subtitulo">
     <property name="geometry"><rect><x>40</x><y>236</y><width>820</width><height>30</height></rect></property>
-    <property name="text"><string>Módulo 4: Clientes</string></property>
+    <property name="text"><string>Sistema de Gestión Comercial y Control de Abastecimiento</string></property>
     <property name="alignment"><set>Qt::AlignCenter</set></property>
    </widget>
   </widget>
@@ -25,21 +25,77 @@
    </widget>
    <widget class="QMenu" name="menu_mantenimiento">
     <property name="title"><string>&amp;Mantenimiento</string></property>
+    <addaction name="action_empleados"/>
+    <addaction name="action_categorias"/>
+    <addaction name="action_productos"/>
+    <addaction name="action_proveedores"/>
     <addaction name="action_clientes"/>
    </widget>
    <widget class="QMenu" name="menu_reportes">
     <property name="title"><string>&amp;Reportes</string></property>
+    <addaction name="action_reporte_empleados"/>
+    <addaction name="action_reporte_categorias"/>
+    <addaction name="action_reporte_productos"/>
+    <addaction name="action_reporte_proveedores"/>
+    <addaction name="action_reporte_clientes"/>
+   </widget>
+   <widget class="QMenu" name="menu_tableros">
+    <property name="title"><string>&amp;Tableros</string></property>
+    <addaction name="action_dashboard"/>
+    <addaction name="action_dashboard_empleado"/>
+    <addaction name="action_dashboard_proveedor"/>
+    <addaction name="action_dashboard_cliente"/>
    </widget>
    <addaction name="menu_archivo"/>
    <addaction name="menu_mantenimiento"/>
    <addaction name="menu_reportes"/>
+   <addaction name="menu_tableros"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="action_salir">
    <property name="text"><string>Salir</string></property>
   </action>
+  <action name="action_empleados">
+   <property name="text"><string>Empleados  (Tejeda)</string></property>
+  </action>
+  <action name="action_categorias">
+   <property name="text"><string>Categorías  (Soto)</string></property>
+  </action>
+  <action name="action_productos">
+   <property name="text"><string>Productos  (Rioja)</string></property>
+  </action>
+  <action name="action_proveedores">
+   <property name="text"><string>Proveedores  (Neyra)</string></property>
+  </action>
   <action name="action_clientes">
    <property name="text"><string>Clientes  (Caicay)</string></property>
+  </action>
+  <action name="action_reporte_empleados">
+   <property name="text"><string>Reporte de Empleados  (Tejeda)</string></property>
+  </action>
+  <action name="action_reporte_categorias">
+   <property name="text"><string>Reporte de Categorías  (Soto)</string></property>
+  </action>
+  <action name="action_reporte_productos">
+   <property name="text"><string>Reporte de Productos  (Rioja)</string></property>
+  </action>
+  <action name="action_reporte_proveedores">
+   <property name="text"><string>Reporte de Proveedores  (Neyra)</string></property>
+  </action>
+  <action name="action_reporte_clientes">
+   <property name="text"><string>Reporte de Clientes  (Caicay)</string></property>
+  </action>
+  <action name="action_dashboard">
+   <property name="text"><string>Tablero de Inventario  (Rioja + Soto)</string></property>
+  </action>
+  <action name="action_dashboard_empleado">
+   <property name="text"><string>Tablero de Empleados  (Tejeda)</string></property>
+  </action>
+  <action name="action_dashboard_proveedor">
+   <property name="text"><string>Tablero de Proveedores  (Neyra)</string></property>
+  </action>
+  <action name="action_dashboard_cliente">
+   <property name="text"><string>Tablero de Clientes  (Caicay)</string></property>
   </action>
  </widget>
  <resources/>

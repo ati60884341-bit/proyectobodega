@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>560</height></rect></property>
+  <property name="windowTitle"><string>Reporte de Categorías</string></property>
+  <layout class="QVBoxLayout" name="lay_principal">
+   <item>
+    <widget class="QLabel" name="lbl_titulo">
+     <property name="text"><string>REPORTE DE CATEGORÍAS</string></property>
+     <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grp_filtros">
+     <property name="title"><string>Filtros Multinivel</string></property>
+     <layout class="QHBoxLayout" name="lay_filtros">
+      <item><widget class="QLabel" name="lbl_uso"><property name="text"><string>Uso:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_uso">
+        <item><property name="text"><string>TODAS</string></property></item>
+        <item><property name="text"><string>CON PRODUCTOS</string></property></item>
+        <item><property name="text"><string>SIN PRODUCTOS</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QLineEdit" name="txt_buscar"><property name="placeholderText"><string>Buscar por nombre de la categoría...</string></property></widget></item>
+      <item><widget class="QPushButton" name="btn_limpiar"><property name="text"><string>Limpiar</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tbl_reporte">
+     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+     <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+     <property name="alternatingRowColors"><bool>true</bool></property>
+     <column><property name="text"><string>Categoría</string></property></column>
+     <column><property name="text"><string>N.° productos</string></property></column>
+     <column><property name="text"><string>Stock total</string></property></column>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="lbl_contador"><property name="text"><string></string></property></widget></item>
+   <item>
+    <widget class="QLabel" name="lbl_detalle">
+     <property name="text"><string>Sin selección activa.</string></property>
+     <property name="font"><font><bold>true</bold></font></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
