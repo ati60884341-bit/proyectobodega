@@ -141,3 +141,51 @@ class EmpleadoModel:
                 cursor.close()
             if conexion and conexion.is_connected():
                 conexion.close()
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte: filtro multinivel (combinación de filtros en un solo SP)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def filtrar_multinivel(rol, solo_activos, criterio) -> List[Dict[str, Any]]:
+        """[Semana 25] Ejecuta sp_empleados_filtrar_multinivel con parámetros en tupla (protegido contra SQL Injection)."""
+        conexion = None
+        cursor = None
+        try:
+            conexion = ConexionBD.obtener_conexion()
+            cursor = conexion.cursor(dictionary=True)
+            cursor.callproc('sp_empleados_filtrar_multinivel', (rol, solo_activos, criterio,))
+            for resultado in cursor.stored_results():
+                return resultado.fetchall()
+            return []
+        except Exception as error:
+            raise BodegaException(f"Error en DAO al filtrar el reporte: {error}")
+        finally:
+            if cursor:
+                cursor.close()
+            if conexion and conexion.is_connected():
+                conexion.close()
+
+    # ------------------------------------------------------------------
+    # [Semana 27] Tablero Gerencial: agregación en MySQL (COUNT, SUM, IFNULL)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def obtener_estadisticas_dashboard(rol, contacto, activos) -> dict:
+        """[Semana 27] Ejecuta sp_dashboard_estadisticas_empleados y devuelve 1 diccionario con los totales."""
+        conexion = None
+        cursor = None
+        try:
+            conexion = ConexionBD.obtener_conexion()
+            cursor = conexion.cursor(dictionary=True)
+            cursor.callproc('sp_dashboard_estadisticas_empleados', (rol, contacto, activos,))
+            for resultado in cursor.stored_results():
+                fila = resultado.fetchone()
+                return fila if fila else {}
+            return {}
+        except Exception as error:
+            raise BodegaException(f"Error en DAO al consultar estadísticas: {error}")
+        finally:
+            # [Semana 27] Regla de oro: cerrar siempre cursor y conexión en finally
+            if cursor:
+                cursor.close()
+            if conexion and conexion.is_connected():
+                conexion.close()

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ProveedorFormDialog</class>
+ <widget class="QDialog" name="ProveedorFormDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>460</width><height>306</height></rect></property>
+  <property name="windowTitle"><string>Registro de proveedor</string></property>
+  <widget class="QLabel" name="lbl_titulo">
+   <property name="geometry"><rect><x>20</x><y>10</y><width>420</width><height>28</height></rect></property>
+   <property name="text"><string>REGISTRO DE PROVEEDOR</string></property>
+   <property name="font"><font><pointsize>13</pointsize><bold>true</bold></font></property>
+  </widget>
+  <widget class="QLabel" name="lbl_ruc">
+   <property name="geometry"><rect><x>20</x><y>50</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>RUC:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_ruc">
+   <property name="geometry"><rect><x>20</x><y>72</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_razon_social">
+   <property name="geometry"><rect><x>20</x><y>112</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Razón social:</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_razon_social">
+   <property name="geometry"><rect><x>20</x><y>134</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QLabel" name="lbl_telefono">
+   <property name="geometry"><rect><x>20</x><y>174</y><width>420</width><height>20</height></rect></property>
+   <property name="text"><string>Teléfono (opcional):</string></property>
+  </widget>
+  <widget class="QLineEdit" name="txt_telefono">
+   <property name="geometry"><rect><x>20</x><y>196</y><width>420</width><height>30</height></rect></property>
+  </widget>
+  <widget class="QPushButton" name="btn_guardar">
+   <property name="geometry"><rect><x>20</x><y>250</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Guardar</string></property>
+  </widget>
+  <widget class="QPushButton" name="btn_cancelar">
+   <property name="geometry"><rect><x>240</x><y>250</y><width>200</width><height>36</height></rect></property>
+   <property name="text"><string>Cancelar</string></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

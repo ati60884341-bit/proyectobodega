@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>560</height></rect></property>
+  <property name="windowTitle"><string>Reporte de Proveedores</string></property>
+  <layout class="QVBoxLayout" name="lay_principal">
+   <item>
+    <widget class="QLabel" name="lbl_titulo">
+     <property name="text"><string>REPORTE DE PROVEEDORES</string></property>
+     <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grp_filtros">
+     <property name="title"><string>Filtros Multinivel</string></property>
+     <layout class="QHBoxLayout" name="lay_filtros">
+      <item><widget class="QLabel" name="lbl_telefono"><property name="text"><string>Teléfono:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_telefono">
+        <item><property name="text"><string>TODOS</string></property></item>
+        <item><property name="text"><string>CON TELÉFONO</string></property></item>
+        <item><property name="text"><string>SIN TELÉFONO</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QCheckBox" name="chk_con_compras"><property name="text"><string>Solo con compras</string></property></widget></item>
+      <item><widget class="QLineEdit" name="txt_buscar"><property name="placeholderText"><string>Buscar por RUC o razón social...</string></property></widget></item>
+      <item><widget class="QPushButton" name="btn_limpiar"><property name="text"><string>Limpiar</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tbl_reporte">
+     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+     <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+     <property name="alternatingRowColors"><bool>true</bool></property>
+     <column><property name="text"><string>RUC</string></property></column>
+     <column><property name="text"><string>Razón social</string></property></column>
+     <column><property name="text"><string>Tipo</string></property></column>
+     <column><property name="text"><string>Teléfono</string></property></column>
+     <column><property name="text"><string>N.° compras</string></property></column>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="lbl_contador"><property name="text"><string></string></property></widget></item>
+   <item>
+    <widget class="QLabel" name="lbl_detalle">
+     <property name="text"><string>Sin selección activa.</string></property>
+     <property name="font"><font><bold>true</bold></font></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

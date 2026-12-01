@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>960</width><height>580</height></rect></property>
+  <property name="windowTitle"><string>Tablero Gerencial de Empleados</string></property>
+  <layout class="QVBoxLayout" name="lay_principal">
+   <item>
+    <layout class="QHBoxLayout" name="lay_cabecera">
+     <item>
+      <widget class="QLabel" name="lbl_titulo">
+       <property name="text"><string>Tablero Gerencial de Empleados y Estadísticas</string></property>
+       <property name="font"><font><pointsize>14</pointsize><bold>true</bold></font></property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacer_cabecera">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
+     </item>
+     <item><widget class="QPushButton" name="btn_nuevo_tx"><property name="text"><string>+ Registrar Empleado (TX)</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grp_filtros">
+     <property name="title"><string>Filtros Dinámicos de Segmentación</string></property>
+     <layout class="QHBoxLayout" name="lay_filtros">
+      <item><widget class="QLabel" name="lbl_rol"><property name="text"><string>Rol:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_rol">
+        <item><property name="text"><string>TODOS</string></property></item>
+        <item><property name="text"><string>ADMINISTRADOR</string></property></item>
+        <item><property name="text"><string>CAJERO</string></property></item>
+        <item><property name="text"><string>ALMACENERO</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QLabel" name="lbl_contacto"><property name="text"><string>Contacto:</string></property></widget></item>
+      <item>
+       <widget class="QComboBox" name="cbo_contacto">
+        <item><property name="text"><string>TODOS</string></property></item>
+        <item><property name="text"><string>CON CORREO</string></property></item>
+        <item><property name="text"><string>SIN CORREO</string></property></item>
+       </widget>
+      </item>
+      <item><widget class="QCheckBox" name="chk_activos"><property name="text"><string>Mostrar solo empleados activos</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="lay_kpis">
+     <item>
+      <widget class="QFrame" name="frame_kpi_total">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_total">
+        <item><widget class="QLabel" name="lbl_tit_total"><property name="text"><string>TOTAL EMPLEADOS</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_total"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="frame_kpi_activos">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_activos">
+        <item><widget class="QLabel" name="lbl_tit_activos"><property name="text"><string>EMPLEADOS ACTIVOS</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_activos"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="frame_kpi_inactivos">
+       <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+       <layout class="QVBoxLayout" name="lay_kpi_inactivos">
+        <item><widget class="QLabel" name="lbl_tit_inactivos"><property name="text"><string>EMPLEADOS INACTIVOS</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QLabel" name="lbl_kpi_inactivos"><property name="text"><string>0</string></property><property name="font"><font><pointsize>22</pointsize><bold>true</bold></font></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="lay_graficos">
+     <item>
+      <widget class="QGroupBox" name="frame_grafico_estado">
+       <property name="title"><string>Disponibilidad de Empleados (%)</string></property>
+       <property name="minimumSize"><size><width>0</width><height>260</height></size></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="frame_grafico_barras">
+       <property name="title"><string>Empleados por Rol</string></property>
+       <property name="minimumSize"><size><width>0</width><height>260</height></size></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

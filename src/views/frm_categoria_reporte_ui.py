@@ -1,0 +1,125 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'frm_categoria_reporte.ui'
+##
+## Created by: Qt User Interface Compiler version 6.12.0
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QGroupBox,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
+    QVBoxLayout, QWidget)
+
+class Ui_Form(object):
+    def setupUi(self, Form):
+        if not Form.objectName():
+            Form.setObjectName(u"Form")
+        Form.resize(980, 560)
+        self.lay_principal = QVBoxLayout(Form)
+        self.lay_principal.setObjectName(u"lay_principal")
+        self.lbl_titulo = QLabel(Form)
+        self.lbl_titulo.setObjectName(u"lbl_titulo")
+        font = QFont()
+        font.setPointSize(14)
+        font.setBold(True)
+        self.lbl_titulo.setFont(font)
+
+        self.lay_principal.addWidget(self.lbl_titulo)
+
+        self.grp_filtros = QGroupBox(Form)
+        self.grp_filtros.setObjectName(u"grp_filtros")
+        self.lay_filtros = QHBoxLayout(self.grp_filtros)
+        self.lay_filtros.setObjectName(u"lay_filtros")
+        self.lbl_uso = QLabel(self.grp_filtros)
+        self.lbl_uso.setObjectName(u"lbl_uso")
+
+        self.lay_filtros.addWidget(self.lbl_uso)
+
+        self.cbo_uso = QComboBox(self.grp_filtros)
+        self.cbo_uso.addItem("")
+        self.cbo_uso.addItem("")
+        self.cbo_uso.addItem("")
+        self.cbo_uso.setObjectName(u"cbo_uso")
+
+        self.lay_filtros.addWidget(self.cbo_uso)
+
+        self.txt_buscar = QLineEdit(self.grp_filtros)
+        self.txt_buscar.setObjectName(u"txt_buscar")
+
+        self.lay_filtros.addWidget(self.txt_buscar)
+
+        self.btn_limpiar = QPushButton(self.grp_filtros)
+        self.btn_limpiar.setObjectName(u"btn_limpiar")
+
+        self.lay_filtros.addWidget(self.btn_limpiar)
+
+
+        self.lay_principal.addWidget(self.grp_filtros)
+
+        self.tbl_reporte = QTableWidget(Form)
+        if (self.tbl_reporte.columnCount() < 3):
+            self.tbl_reporte.setColumnCount(3)
+        __qtablewidgetitem = QTableWidgetItem()
+        self.tbl_reporte.setHorizontalHeaderItem(0, __qtablewidgetitem)
+        __qtablewidgetitem1 = QTableWidgetItem()
+        self.tbl_reporte.setHorizontalHeaderItem(1, __qtablewidgetitem1)
+        __qtablewidgetitem2 = QTableWidgetItem()
+        self.tbl_reporte.setHorizontalHeaderItem(2, __qtablewidgetitem2)
+        self.tbl_reporte.setObjectName(u"tbl_reporte")
+        self.tbl_reporte.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.tbl_reporte.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.tbl_reporte.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.tbl_reporte.setAlternatingRowColors(True)
+
+        self.lay_principal.addWidget(self.tbl_reporte)
+
+        self.lbl_contador = QLabel(Form)
+        self.lbl_contador.setObjectName(u"lbl_contador")
+
+        self.lay_principal.addWidget(self.lbl_contador)
+
+        self.lbl_detalle = QLabel(Form)
+        self.lbl_detalle.setObjectName(u"lbl_detalle")
+        font1 = QFont()
+        font1.setBold(True)
+        self.lbl_detalle.setFont(font1)
+
+        self.lay_principal.addWidget(self.lbl_detalle)
+
+
+        self.retranslateUi(Form)
+
+        QMetaObject.connectSlotsByName(Form)
+    # setupUi
+
+    def retranslateUi(self, Form):
+        Form.setWindowTitle(QCoreApplication.translate("Form", u"Reporte de Categor\u00edas", None))
+        self.lbl_titulo.setText(QCoreApplication.translate("Form", u"REPORTE DE CATEGOR\u00cdAS", None))
+        self.grp_filtros.setTitle(QCoreApplication.translate("Form", u"Filtros Multinivel", None))
+        self.lbl_uso.setText(QCoreApplication.translate("Form", u"Uso:", None))
+        self.cbo_uso.setItemText(0, QCoreApplication.translate("Form", u"TODAS", None))
+        self.cbo_uso.setItemText(1, QCoreApplication.translate("Form", u"CON PRODUCTOS", None))
+        self.cbo_uso.setItemText(2, QCoreApplication.translate("Form", u"SIN PRODUCTOS", None))
+
+        self.txt_buscar.setPlaceholderText(QCoreApplication.translate("Form", u"Buscar por nombre de la categor\u00eda...", None))
+        self.btn_limpiar.setText(QCoreApplication.translate("Form", u"Limpiar", None))
+        ___qtablewidgetitem = self.tbl_reporte.horizontalHeaderItem(0)
+        ___qtablewidgetitem.setText(QCoreApplication.translate("Form", u"Categor\u00eda", None))
+        ___qtablewidgetitem1 = self.tbl_reporte.horizontalHeaderItem(1)
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("Form", u"N.\u00b0 productos", None))
+        ___qtablewidgetitem2 = self.tbl_reporte.horizontalHeaderItem(2)
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("Form", u"Stock total", None))
+        self.lbl_contador.setText("")
+        self.lbl_detalle.setText(QCoreApplication.translate("Form", u"Sin selecci\u00f3n activa.", None))
+    # retranslateUi
+

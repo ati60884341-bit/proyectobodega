@@ -118,3 +118,11 @@ class ProductoController:
         """[Semana 27] Datos agrupados por categoría para el gráfico de barras."""
         bajo_int = 1 if solo_stock_bajo else 0
         return self._modelo.obtener_productos_por_categoria(categoria_id or 0, rango_precio, bajo_int)
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte con filtros multinivel
+    # ------------------------------------------------------------------
+    def filtrar_reporte(self, categoria_id: int, stock_bajo: bool, criterio: str) -> list:
+        # Convertimos cada CheckBox (True/False) a 1 / 0 para MySQL
+        stock_bajo_int = 1 if stock_bajo else 0
+        return self._modelo.filtrar_multinivel(categoria_id or 0, stock_bajo_int, (criterio or '').strip())

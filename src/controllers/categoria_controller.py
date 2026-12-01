@@ -71,3 +71,10 @@ class CategoriaController:
         # 4. Campos opcionales
         pass
         return nombre,
+
+    # ------------------------------------------------------------------
+    # [Semana 25] Reporte con filtros multinivel
+    # ------------------------------------------------------------------
+    def filtrar_reporte(self, uso: str, criterio: str) -> list:
+        # Sin checkboxes que convertir
+        return self._modelo.filtrar_multinivel(uso, (criterio or '').strip())
