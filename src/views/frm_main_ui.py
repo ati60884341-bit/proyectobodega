@@ -50,10 +50,6 @@ class Ui_MainWindow(object):
         self.action_dashboard.setObjectName(u"action_dashboard")
         self.action_dashboard_empleado = QAction(MainWindow)
         self.action_dashboard_empleado.setObjectName(u"action_dashboard_empleado")
-        self.action_dashboard_proveedor = QAction(MainWindow)
-        self.action_dashboard_proveedor.setObjectName(u"action_dashboard_proveedor")
-        self.action_dashboard_cliente = QAction(MainWindow)
-        self.action_dashboard_cliente.setObjectName(u"action_dashboard_cliente")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.lbl_bienvenida = QLabel(self.centralwidget)
@@ -102,8 +98,6 @@ class Ui_MainWindow(object):
         self.menu_reportes.addAction(self.action_reporte_clientes)
         self.menu_tableros.addAction(self.action_dashboard)
         self.menu_tableros.addAction(self.action_dashboard_empleado)
-        self.menu_tableros.addAction(self.action_dashboard_proveedor)
-        self.menu_tableros.addAction(self.action_dashboard_cliente)
 
         self.retranslateUi(MainWindow)
 
@@ -125,8 +119,6 @@ class Ui_MainWindow(object):
         self.action_reporte_clientes.setText(QCoreApplication.translate("MainWindow", u"Reporte de Clientes  (Caicay)", None))
         self.action_dashboard.setText(QCoreApplication.translate("MainWindow", u"Tablero de Inventario  (Rioja + Soto)", None))
         self.action_dashboard_empleado.setText(QCoreApplication.translate("MainWindow", u"Tablero de Empleados  (Tejeda)", None))
-        self.action_dashboard_proveedor.setText(QCoreApplication.translate("MainWindow", u"Tablero de Proveedores  (Neyra)", None))
-        self.action_dashboard_cliente.setText(QCoreApplication.translate("MainWindow", u"Tablero de Clientes  (Caicay)", None))
         self.lbl_bienvenida.setText(QCoreApplication.translate("MainWindow", u"BODEGA D&T", None))
         self.lbl_subtitulo.setText(QCoreApplication.translate("MainWindow", u"Sistema de Gesti\u00f3n Comercial y Control de Abastecimiento", None))
         self.menu_archivo.setTitle(QCoreApplication.translate("MainWindow", u"&Archivo", None))

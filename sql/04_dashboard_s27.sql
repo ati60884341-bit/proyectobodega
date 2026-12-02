@@ -61,7 +61,7 @@ DELIMITER ;
 -- CALL sp_dashboard_productos_por_categoria(0, 'TODOS', 0);
 
 -- ##############################################################################
--- [Semana 27] TABLEROS DE TEJEDA (empleados), NEYRA (proveedores) y CAICAY (clientes)
+-- [Semana 27] TABLERO DE TEJEDA (empleados)
 -- ##############################################################################
 DELIMITER $$
 
@@ -86,53 +86,6 @@ BEGIN
            OR (p_contacto = 'CON CORREO' AND correo IS NOT NULL)
            OR (p_contacto = 'SIN CORREO' AND correo IS NULL))
       AND (p_solo_activos = 0 OR es_activo = 1);
-END $$
-
--- [Semana 27] Tablero Gerencial de Proveedores (Neyra): 1 sola fila con los totales
-DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_proveedores $$
-CREATE PROCEDURE sp_dashboard_estadisticas_proveedores(
-    IN p_tipo VARCHAR(20),         -- 'TODOS', 'EMPRESA' o 'PERSONA NATURAL'
-    IN p_telefono VARCHAR(20),     -- 'TODOS', 'CON TELÉFONO' o 'SIN TELÉFONO'
-    IN p_solo_con_compras INT      -- 1 = solo los que ya nos vendieron
-)
-BEGIN
-    SELECT
-        COUNT(pr.id_proveedor) AS total_proveedores,
-        IFNULL(SUM(CASE WHEN EXISTS (SELECT 1 FROM compras c WHERE c.proveedor_id = pr.id_proveedor) THEN 1 ELSE 0 END), 0) AS total_con_compras,
-        IFNULL(SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM compras c WHERE c.proveedor_id = pr.id_proveedor) THEN 1 ELSE 0 END), 0) AS total_sin_compras,
-        IFNULL(SUM(CASE WHEN LEFT(pr.ruc, 2) = '20' THEN 1 ELSE 0 END), 0) AS tipo_empresa,
-        IFNULL(SUM(CASE WHEN LEFT(pr.ruc, 2) = '10' THEN 1 ELSE 0 END), 0) AS tipo_persona
-    FROM proveedores pr
-    WHERE (p_tipo = 'TODOS'
-           OR (p_tipo = 'EMPRESA' AND LEFT(pr.ruc, 2) = '20')
-           OR (p_tipo = 'PERSONA NATURAL' AND LEFT(pr.ruc, 2) = '10'))
-      AND (p_telefono = 'TODOS'
-           OR (p_telefono = 'CON TELÉFONO' AND pr.telefono IS NOT NULL)
-           OR (p_telefono = 'SIN TELÉFONO' AND pr.telefono IS NULL))
-      AND (p_solo_con_compras = 0
-           OR EXISTS (SELECT 1 FROM compras c WHERE c.proveedor_id = pr.id_proveedor));
-END $$
-
--- [Semana 27] Tablero Gerencial de Clientes (Caicay): 1 sola fila con los totales
-DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_clientes $$
-CREATE PROCEDURE sp_dashboard_estadisticas_clientes(
-    IN p_tipo_documento VARCHAR(5),  -- 'TODOS', 'DNI', 'RUC' o 'CE'
-    IN p_solo_activos INT,           -- 1 = solo ACTIVO
-    IN p_solo_con_deuda INT          -- 1 = solo saldo_deudor > 0
-)
-BEGIN
-    SELECT
-        COUNT(id_cliente) AS total_clientes,
-        IFNULL(SUM(CASE WHEN estado_cliente = 'ACTIVO' THEN 1 ELSE 0 END), 0) AS total_activos,
-        IFNULL(SUM(CASE WHEN estado_cliente = 'INACTIVO' THEN 1 ELSE 0 END), 0) AS total_inactivos,
-        IFNULL(SUM(saldo_deudor), 0) AS deuda_total,
-        IFNULL(SUM(CASE WHEN tipo_documento = 'DNI' THEN 1 ELSE 0 END), 0) AS tipo_dni,
-        IFNULL(SUM(CASE WHEN tipo_documento = 'RUC' THEN 1 ELSE 0 END), 0) AS tipo_ruc,
-        IFNULL(SUM(CASE WHEN tipo_documento = 'CE' THEN 1 ELSE 0 END), 0) AS tipo_ce
-    FROM clientes
-    WHERE (p_tipo_documento = 'TODOS' OR tipo_documento = p_tipo_documento)
-      AND (p_solo_activos = 0 OR estado_cliente = 'ACTIVO')
-      AND (p_solo_con_deuda = 0 OR saldo_deudor > 0);
 END $$
 
 DELIMITER ;

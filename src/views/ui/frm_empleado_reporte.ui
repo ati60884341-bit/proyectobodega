@@ -43,7 +43,19 @@
      <column><property name="text"><string>Estado</string></property></column>
     </widget>
    </item>
-   <item><widget class="QLabel" name="lbl_contador"><property name="text"><string></string></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="lay_pie">
+     <item><widget class="QLabel" name="lbl_contador"><property name="text"><string></string></property></widget></item>
+     <item>
+      <widget class="QPushButton" name="btn_exportar">
+       <property name="minimumSize"><size><width>42</width><height>36</height></size></property>
+       <property name="maximumSize"><size><width>42</width><height>36</height></size></property>
+       <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+       <property name="text"><string></string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
    <item>
     <widget class="QLabel" name="lbl_detalle">
      <property name="text"><string>Sin selección activa.</string></property>
