@@ -1,3 +1,8 @@
+# [Semana 30] html, datetime y clases nativas de impresión para Imprimir / Guardar PDF
+import html
+from datetime import datetime
+from PySide6.QtGui import QTextDocument, QPageLayout
+from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
 # [Semana 29] csv, Path, QIcon, QSize y QFileDialog para exportar a Excel
 import csv
 from pathlib import Path
@@ -34,6 +39,19 @@ class EmpleadoReporteView(QWidget, Ui_Form):
             QPushButton:hover { background-color: #dcfce7; border: 1px solid #16a34a; }
         """)
         self.btn_exportar.clicked.connect(self._exportar_a_excel)
+
+        # [Semana 30] Botón Imprimir / PDF: icono portable (pathlib), ToolTip y evento clicked
+        icono_imprimir = ruta_iconos / "impresora.png"
+        if icono_imprimir.exists():
+            self.btn_imprimir.setText("")
+            self.btn_imprimir.setIcon(QIcon(str(icono_imprimir)))
+            self.btn_imprimir.setIconSize(QSize(24, 24))
+        self.btn_imprimir.setToolTip("Imprimir reporte o guardar como PDF")
+        self.btn_imprimir.setStyleSheet("""
+            QPushButton { background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+            QPushButton:hover { background-color: #dbeafe; border: 1px solid #1d4ed8; }
+        """)
+        self.btn_imprimir.clicked.connect(self._imprimir_reporte)
 
         self._controlador = EmpleadoController()
 
@@ -203,3 +221,70 @@ class EmpleadoReporteView(QWidget, Ui_Form):
             QMessageBox.critical(self, "Archivo Abierto", "Cierre el archivo en Excel antes de volver a exportarlo.")
         except Exception as error:
             QMessageBox.critical(self, "Error", f"No se pudo exportar el archivo: {error}")
+
+    # [Semana 30] Construye el documento ejecutivo con los registros filtrados y abre Vista Previa / PDF
+    def _imprimir_reporte(self):
+        total_filas = self.tbl_reporte.rowCount()
+        # [Semana 30] Validación defensiva: no se abre la vista previa con la grilla vacía
+        if total_filas == 0:
+            QMessageBox.warning(self, "Sin Datos", "No hay registros filtrados en la tabla para imprimir.")
+            return
+
+        total_cols = self.tbl_reporte.columnCount()
+
+        # [Semana 30] 1. Cabeceras de la grilla, sanitizadas con html.escape()
+        cabeceras_html = "".join(
+            f"<th style='background-color:#1e3a8a; color:white; padding:6px; text-align:left;'>"
+            f"{html.escape(self.tbl_reporte.horizontalHeaderItem(c).text())}</th>"
+            for c in range(total_cols)
+        )
+
+        # [Semana 30] 2. Filas filtradas visibles (celda vacía -> texto vacío)
+        filas_html = ""
+        for fila in range(total_filas):
+            celdas = "".join(
+                f"<td style='padding:5px; border:1px solid #cbd5e1;'>"
+                f"{html.escape(self.tbl_reporte.item(fila, col).text() if self.tbl_reporte.item(fila, col) else '')}</td>"
+                for col in range(total_cols)
+            )
+            filas_html += f"<tr>{celdas}</tr>"
+
+        # [Semana 30] 3. Metadatos de auditoría: fecha de emisión y filtros activos
+        fecha_actual = datetime.now().strftime("%d/%m/%Y %H:%M")
+        filtros_activos = (
+            f"Rol: {self.cbo_rol.currentText()} | "
+            f"Solo empleados activos: {'Sí' if self.chk_activos.isChecked() else 'No'} | "
+            f"Búsqueda: '{self.txt_buscar.text().strip() or 'Todos'}'"
+        )
+
+        # [Semana 30] 4. Estructura visual del documento ejecutivo
+        documento_html = f"""
+        <div style="font-family: Arial, sans-serif; color: #1e293b;">
+            <p style="font-size: 9pt; color: #475569; margin-bottom: 0;">Bodega D&amp;T – Sistema de Gestión Comercial y Control de Abastecimiento</p>
+            <h2 style="color: #1e3a8a; margin-top: 2px; margin-bottom: 4px;">Reporte Ejecutivo de Empleados</h2>
+            <p style="font-size: 9pt; color: #475569; margin-top: 0;">
+                <b>Filtros aplicados:</b> {html.escape(filtros_activos)} &nbsp;|&nbsp;
+                <b>Fecha de emisión:</b> {fecha_actual}
+            </p>
+            <table width="100%" cellspacing="0" style="border-collapse: collapse; font-size: 9pt;">
+                <thead><tr>{cabeceras_html}</tr></thead>
+                <tbody>{filas_html}</tbody>
+            </table>
+            <p style="font-size: 9pt; text-align: right; margin-top: 10px;">
+                Total de registros incluidos: <b>{total_filas}</b>
+            </p>
+        </div>
+        """
+
+        # [Semana 30] 5. Impresora en horizontal + Vista Previa (imprimir o guardar en .pdf)
+        impresora = QPrinter(QPrinter.PrinterMode.HighResolution)
+        impresora.setPageOrientation(QPageLayout.Orientation.Landscape)
+
+        documento = QTextDocument()
+        documento.setHtml(documento_html)
+
+        vista_previa = QPrintPreviewDialog(impresora, self)
+        vista_previa.setWindowTitle("Vista Previa de Impresión / Guardar PDF")
+        vista_previa.resize(950, 680)
+        vista_previa.paintRequested.connect(documento.print_)
+        vista_previa.exec()

@@ -98,6 +98,14 @@ class Ui_Form(object):
 
         self.lay_pie.addWidget(self.btn_exportar)
 
+        self.btn_imprimir = QPushButton(Form)
+        self.btn_imprimir.setObjectName(u"btn_imprimir")
+        self.btn_imprimir.setMinimumSize(QSize(42, 36))
+        self.btn_imprimir.setMaximumSize(QSize(42, 36))
+        self.btn_imprimir.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.lay_pie.addWidget(self.btn_imprimir)
+
 
         self.lay_principal.addLayout(self.lay_pie)
 
@@ -134,6 +142,7 @@ class Ui_Form(object):
         ___qtablewidgetitem2.setText(QCoreApplication.translate("Form", u"Stock total", None))
         self.lbl_contador.setText("")
         self.btn_exportar.setText("")
+        self.btn_imprimir.setText("")
         self.lbl_detalle.setText(QCoreApplication.translate("Form", u"Sin selecci\u00f3n activa.", None))
     # retranslateUi
 

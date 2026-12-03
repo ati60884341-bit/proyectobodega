@@ -30,5 +30,6 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 | 26 | Debounce 450 ms, botón Limpiar (`blockSignals`), ordenamiento seguro, semáforo, contador y ficha rápida |
 | 27 | Tableros gerenciales: KPIs, pastel y barras (QtCharts) + botón TX — menú **Tableros** |
 | 29 | Exportar a Excel: botón `btn_exportar` (icono `src/assets/icons/excel.png`, ToolTip) en los reportes de Empleados, Productos, Categorías, Proveedores y Clientes; `QFileDialog` + CSV `utf-8-sig` con `;`; valida tabla vacía y `PermissionError` |
+| 30 | Imprimir / Guardar PDF: botón `btn_imprimir` (icono `src/assets/icons/impresora.png`, ToolTip) en los 5 reportes; documento ejecutivo HTML con `html.escape`, fecha y filtros aplicados; `QPrinter` horizontal + `QTextDocument` + `QPrintPreviewDialog`; valida grilla vacía |
 
 Si cambias un `.ui` en Qt Designer: `pyside6-uic src/views/ui/frm_X.ui -o src/views/frm_X_ui.py`
