@@ -43,6 +43,8 @@
     <property name="title"><string>&amp;Tableros</string></property>
     <addaction name="action_dashboard"/>
     <addaction name="action_dashboard_empleado"/>
+    <addaction name="action_dashboard_proveedor"/>
+    <addaction name="action_dashboard_cliente"/>
    </widget>
    <addaction name="menu_archivo"/>
    <addaction name="menu_mantenimiento"/>
@@ -88,6 +90,12 @@
   </action>
   <action name="action_dashboard_empleado">
    <property name="text"><string>Tablero de Empleados  (Tejeda)</string></property>
+  </action>
+  <action name="action_dashboard_proveedor">
+   <property name="text"><string>Tablero de Proveedores  (Neyra)</string></property>
+  </action>
+  <action name="action_dashboard_cliente">
+   <property name="text"><string>Tablero de Clientes  (Caicay)</string></property>
   </action>
  </widget>
  <resources/>
