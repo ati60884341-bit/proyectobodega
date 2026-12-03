@@ -92,10 +92,23 @@ class Ui_Form(object):
 
         self.lay_principal.addWidget(self.tbl_reporte)
 
+        self.lay_pie = QHBoxLayout()
+        self.lay_pie.setObjectName(u"lay_pie")
         self.lbl_contador = QLabel(Form)
         self.lbl_contador.setObjectName(u"lbl_contador")
 
-        self.lay_principal.addWidget(self.lbl_contador)
+        self.lay_pie.addWidget(self.lbl_contador)
+
+        self.btn_exportar = QPushButton(Form)
+        self.btn_exportar.setObjectName(u"btn_exportar")
+        self.btn_exportar.setMinimumSize(QSize(42, 36))
+        self.btn_exportar.setMaximumSize(QSize(42, 36))
+        self.btn_exportar.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.lay_pie.addWidget(self.btn_exportar)
+
+
+        self.lay_principal.addLayout(self.lay_pie)
 
         self.lbl_detalle = QLabel(Form)
         self.lbl_detalle.setObjectName(u"lbl_detalle")
@@ -134,6 +147,7 @@ class Ui_Form(object):
         ___qtablewidgetitem4 = self.tbl_reporte.horizontalHeaderItem(4)
         ___qtablewidgetitem4.setText(QCoreApplication.translate("Form", u"N.\u00b0 compras", None))
         self.lbl_contador.setText("")
+        self.btn_exportar.setText("")
         self.lbl_detalle.setText(QCoreApplication.translate("Form", u"Sin selecci\u00f3n activa.", None))
     # retranslateUi
 

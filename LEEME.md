@@ -13,8 +13,8 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 | Tejeda | `main_empleados.py` + login | `main_reporte_empleados.py` | `main_dashboard_empleado.py` |
 | Rioja | `main_productos.py` | `main_reporte_productos.py` | `main_dashboard.py` (Inventario) |
 | Soto | `main_categorias.py` | `main_reporte_categorias.py` | combo de categorías y barras del Tablero de Inventario |
-| Neyra | `main_proveedores.py` | `main_reporte_proveedores.py` | |
-| Caicay | `main_clientes.py` | `main_reporte_clientes.py` | |
+| Neyra | `main_proveedores.py` | `main_reporte_proveedores.py` | `main_dashboard_proveedor.py` |
+| Caicay | `main_clientes.py` | `main_reporte_clientes.py` | `main_dashboard_cliente.py` |
 | Rioja + Tejeda | Módulo 5: ventas y transacciones (en proceso) | | |
 
 ## Semanas
@@ -29,6 +29,6 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 | 25 | Reportes con filtros multinivel (`sp_*_filtrar_multinivel`) — menú **Reportes** |
 | 26 | Debounce 450 ms, botón Limpiar (`blockSignals`), ordenamiento seguro, semáforo, contador y ficha rápida |
 | 27 | Tableros gerenciales: KPIs, pastel y barras (QtCharts) + botón TX — menú **Tableros** |
-| 29 | Exportar a Excel: botón `btn_exportar` (icono `src/assets/icons/excel.png`, ToolTip) en los reportes de Empleados, Productos y Categorías; `QFileDialog` + CSV `utf-8-sig` con `;`; valida tabla vacía y `PermissionError` |
+| 29 | Exportar a Excel: botón `btn_exportar` (icono `src/assets/icons/excel.png`, ToolTip) en los reportes de Empleados, Productos, Categorías, Proveedores y Clientes; `QFileDialog` + CSV `utf-8-sig` con `;`; valida tabla vacía y `PermissionError` |
 
 Si cambias un `.ui` en Qt Designer: `pyside6-uic src/views/ui/frm_X.ui -o src/views/frm_X_ui.py`

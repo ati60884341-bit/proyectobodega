@@ -12,6 +12,8 @@ from views.proveedor_reporte_view import ProveedorReporteView    # [Semana 25]
 from views.cliente_reporte_view import ClienteReporteView    # [Semana 25]
 from views.dashboard_view import DashboardView    # [Semana 27]
 from views.dashboard_empleado_view import DashboardEmpleadoView    # [Semana 27]
+from views.dashboard_proveedor_view import DashboardProveedorView    # [Semana 27]
+from views.dashboard_cliente_view import DashboardClienteView    # [Semana 27]
 
 
 # [Semana 19] Contenedor principal de navegación (QMainWindow + barra de menús)
@@ -34,6 +36,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self._ventana_reporte_clientes = None
         self._ventana_dashboard = None
         self._ventana_dashboard_empleado = None
+        self._ventana_dashboard_proveedor = None
+        self._ventana_dashboard_cliente = None
 
         # [Semana 19] Menú Archivo: cierra la aplicación
         self.action_salir.triggered.connect(self.close)
@@ -55,6 +59,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # [Semana 27] Menú Tableros: tableros gerenciales con KPIs y gráficos]
         self.action_dashboard.triggered.connect(lambda: self._abrir_ventana('_ventana_dashboard', DashboardView))
         self.action_dashboard_empleado.triggered.connect(lambda: self._abrir_ventana('_ventana_dashboard_empleado', DashboardEmpleadoView))
+        self.action_dashboard_proveedor.triggered.connect(lambda: self._abrir_ventana('_ventana_dashboard_proveedor', DashboardProveedorView))
+        self.action_dashboard_cliente.triggered.connect(lambda: self._abrir_ventana('_ventana_dashboard_cliente', DashboardClienteView))
 
         # [Semana 19] Regla de negocio: solo el ADMINISTRADOR administra y consulta empleados
         if usuario is not None and usuario.rol != "ADMINISTRADOR":

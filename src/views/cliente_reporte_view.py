@@ -1,4 +1,9 @@
-from PySide6.QtWidgets import QWidget, QTableWidgetItem, QMessageBox, QHeaderView
+# [Semana 29] csv, Path, QIcon, QSize y QFileDialog para exportar a Excel
+import csv
+from pathlib import Path
+from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import QWidget, QTableWidgetItem, QMessageBox, QHeaderView, QFileDialog
 # [Semana 26] Debounce (QTimer) y semáforo visual (QColor, QBrush)
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QBrush
@@ -15,6 +20,20 @@ class ClienteReporteView(QWidget, Ui_Form):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setupUi(self)
+
+        # [Semana 29] Botón Exportar a Excel: icono portable (pathlib), ToolTip y evento clicked
+        ruta_iconos = Path(__file__).resolve().parent.parent / "assets" / "icons"
+        icono_excel = ruta_iconos / "excel.png"
+        if icono_excel.exists():
+            self.btn_exportar.setText("")
+            self.btn_exportar.setIcon(QIcon(str(icono_excel)))
+            self.btn_exportar.setIconSize(QSize(24, 24))
+        self.btn_exportar.setToolTip("Exportar resultados filtrados a Excel (CSV)")
+        self.btn_exportar.setStyleSheet("""
+            QPushButton { background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+            QPushButton:hover { background-color: #dcfce7; border: 1px solid #16a34a; }
+        """)
+        self.btn_exportar.clicked.connect(self._exportar_a_excel)
 
         self._controlador = ClienteController()
 
@@ -158,3 +177,39 @@ class ClienteReporteView(QWidget, Ui_Form):
             )
         except BodegaException as error:
             self.lbl_detalle.setText(f"No se pudo cargar el detalle: {error}")
+
+    # [Semana 29] Exporta las cabeceras y filas visibles/filtradas de tbl_reporte a CSV para Excel
+    def _exportar_a_excel(self):
+        total_filas = self.tbl_reporte.rowCount()
+        if total_filas == 0:
+            QMessageBox.warning(self, "Sin Datos", "No hay registros filtrados en la tabla para exportar.")
+            return
+
+        ruta, _ = QFileDialog.getSaveFileName(
+            self,
+            "Guardar Reporte en Excel (CSV)",
+            "Reporte_Clientes.csv",
+            "Archivo CSV para Excel (*.csv)"
+        )
+        if not ruta:
+            return  # cancelación limpia
+
+        try:
+            total_cols = self.tbl_reporte.columnCount()
+            cabeceras = [self.tbl_reporte.horizontalHeaderItem(c).text() for c in range(total_cols)]
+            # utf-8-sig (BOM) -> Excel reconoce tildes y ñ; delimiter=";" -> una columna por celda
+            with open(ruta, mode="w", newline="", encoding="utf-8-sig") as archivo:
+                escritor = csv.writer(archivo, delimiter=";")
+                escritor.writerow(cabeceras)
+                for fila in range(total_filas):
+                    datos_fila = [
+                        self.tbl_reporte.item(fila, col).text() if self.tbl_reporte.item(fila, col) else ""
+                        for col in range(total_cols)
+                    ]
+                    escritor.writerow(datos_fila)
+            QMessageBox.information(self, "Exportación Exitosa",
+                                    f"Se exportaron {total_filas} registros correctamente.")
+        except PermissionError:
+            QMessageBox.critical(self, "Archivo Abierto", "Cierre el archivo en Excel antes de volver a exportarlo.")
+        except Exception as error:
+            QMessageBox.critical(self, "Error", f"No se pudo exportar el archivo: {error}")
