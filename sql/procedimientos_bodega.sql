@@ -1,68 +1,16 @@
--- ==============================================================================
--- PROCEDIMIENTOS_BODEGA.SQL  —  Bodega D&T: Sistema de Gestión Comercial y Control de Abastecimiento
--- Script ÚNICO: crea la base de datos, sus tablas, todos los procedimientos y los datos de prueba.
--- Se ejecuta una sola vez y completo en MySQL Workbench (botón del rayo).
---
---   [Semana 18]  Base de datos bd_bodega (tablas, relaciones, restricciones) y SPs base del equipo
---   [Semana 19]  SP de login por DNI + usuarios semilla con clave BCrypt
---   [Semana 20]  Listar / buscar (Top 20)                       — 5 tablas
---   [Semana 21]  Registrar en transacción con OUT p_id_generado — 5 tablas
---   [Semana 22]  Obtener por id + actualizar (ACID)             — 5 tablas
---   [Semana 23]  Eliminar: lógico o físico (error 1451)         — 5 tablas
---   [Semana 25]  Reportes con filtros multinivel                — 5 tablas
---   [Semana 27]  Tableros: Inventario, Empleados, Proveedores, Clientes
---   [Semana 29]  Usuario administrador personal (opcional)
---   (Semanas 26, 29 y 30 son de la interfaz en Python: no necesitan SQL nuevo, salvo el usuario de la S29)
--- ==============================================================================
+-- procedimientos_bodega.sql - Bodega D&T (S18 a S30)
 
-
--- ##############################################################################
--- [Semana 18] BASE DE DATOS: TABLAS Y RELACIONES
--- ##############################################################################
-
+-- [Semana 18] Base de datos bd_bodega
 DROP DATABASE IF EXISTS bd_bodega;
 CREATE DATABASE bd_bodega CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bd_bodega;
 SET NAMES utf8mb4;
 
--- ==============================================================================
--- BASE DE DATOS DE LA BODEGA D&T  (alineada al diagrama de clases corregido)
---
--- No toda clase del diagrama es una tabla. Solo lo es la clase donde se GUARDA
--- información cuando una pantalla registra algo (un empleado, un cliente, una venta...).
---
---   CLASE DEL DIAGRAMA       ->  EN LA BASE DE DATOS
---   ------------------------------------------------------------------------------
---   USUARIO (padre abstracto) ->  NO es tabla: sus atributos (clave, es_activo) son
---                                 columnas de EMPLEADOS (herencia colapsada)
---   EMPLEADO                  ->  tabla EMPLEADOS (la columna "rol" indica ADMINISTRADOR,
---                                 CAJERO o ALMACENERO)
---   PROVEEDOR                 ->  tabla PROVEEDORES
---   CATEGORIA                 ->  tabla CATEGORIAS
---   PRODUCTO                  ->  tabla PRODUCTOS
---   Compra / Detalle_compra   ->  tablas COMPRAS / DETALLE_COMPRA   (composición)
---   CLIENTE                   ->  tabla CLIENTES (con su límite de crédito y su saldo deudor)
---   VENTA / DETALLE_VENTA     ->  tablas VENTAS / DETALLE_VENTA     (composición)
---   Credito                   ->  tabla CREDITOS (lo GENERA una venta a crédito: 1 a 0..1)
---   Cuota_Credito             ->  tabla CUOTAS_CREDITO (composición del crédito)
---   Abono_Credito             ->  tabla ABONOS_CREDITO
---
--- El cliente de un crédito se obtiene a través de su venta (Cliente -> Venta -> Credito),
--- por eso CREDITOS no tiene columna cliente_id: así se evita la relación circular.
---
--- Las contraseñas se guardan con BCrypt: la columna empleados.clave_hash guarda el hash.
--- Los métodos del diagrama (iniciar_sesion, buscar_producto, procesar_venta,
--- verificar_disponibilidad, calcular_cronograma...) NO son tablas: son lógica en Python
--- (entidades y controladores) y procedimientos almacenados de procedimientos.sql.
--- ==============================================================================
-
--- ==============================================================================
--- 1. MÓDULO DE SEGURIDAD Y PERSONAL (USUARIO + EMPLEADO)
--- ==============================================================================
+-- [Semana 18] Tabla empleados
 CREATE TABLE empleados (
-    id_usuario INT AUTO_INCREMENT PRIMARY KEY,           -- USUARIO.id_usuario
-    clave_hash VARCHAR(255) NOT NULL,                    -- USUARIO.clave: hash BCrypt (60 caracteres), nunca la clave en texto plano
-    es_activo TINYINT(1) NOT NULL DEFAULT 1,             -- USUARIO.es_activo
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    clave_hash VARCHAR(255) NOT NULL,
+    es_activo TINYINT(1) NOT NULL DEFAULT 1,
     dni CHAR(8) NOT NULL UNIQUE,
     nombres VARCHAR(80) NOT NULL,
     apellidos VARCHAR(80) NOT NULL,
@@ -71,14 +19,13 @@ CREATE TABLE empleados (
     rol ENUM('ADMINISTRADOR', 'CAJERO', 'ALMACENERO') NOT NULL DEFAULT 'CAJERO'
 ) ENGINE=InnoDB;
 
--- ==============================================================================
--- 2. MÓDULO DE CATÁLOGO (CATEGORIA agrupa PRODUCTO)
--- ==============================================================================
+-- [Semana 18] Tabla categorias
 CREATE TABLE categorias (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(60) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla productos
 CREATE TABLE productos (
     id_producto INT AUTO_INCREMENT PRIMARY KEY,
     codigo_barras VARCHAR(20) NULL UNIQUE,
@@ -94,9 +41,7 @@ CREATE TABLE productos (
     INDEX idx_producto_nombre (nombre_producto)
 ) ENGINE=InnoDB;
 
--- ==============================================================================
--- 3. MÓDULO DE PROVEEDORES Y COMPRAS (PROVEEDOR suministra Compra; Compra compuesta por Detalle_compra)
--- ==============================================================================
+-- [Semana 18] Tabla proveedores
 CREATE TABLE proveedores (
     id_proveedor INT AUTO_INCREMENT PRIMARY KEY,
     ruc CHAR(11) NOT NULL UNIQUE,
@@ -104,13 +49,14 @@ CREATE TABLE proveedores (
     telefono VARCHAR(15) NULL
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla compras
 CREATE TABLE compras (
     id_compra INT AUTO_INCREMENT PRIMARY KEY,
     numero_comprobante VARCHAR(20) NOT NULL,
     fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     total_compra DECIMAL(10,2) NOT NULL DEFAULT 0,
-    proveedor_id INT NOT NULL,                           -- PROVEEDOR suministra (1 a 0..*)
-    empleado_id INT NOT NULL,                            -- EMPLEADO registra (1 a 0..*)
+    proveedor_id INT NOT NULL,
+    empleado_id INT NOT NULL,
     CONSTRAINT uk_compra_comprobante UNIQUE (proveedor_id, numero_comprobante),
     CONSTRAINT fk_compra_proveedor FOREIGN KEY (proveedor_id)
         REFERENCES proveedores(id_proveedor) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -118,10 +64,11 @@ CREATE TABLE compras (
         REFERENCES empleados(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla detalle_compra
 CREATE TABLE detalle_compra (
     id_detalle_compra INT AUTO_INCREMENT PRIMARY KEY,
-    compra_id INT NOT NULL,                              -- composición: si se borra la compra, se borran sus detalles
-    producto_id INT NOT NULL,                            -- incluido en PRODUCTO
+    compra_id INT NOT NULL,
+    producto_id INT NOT NULL,
     cantidad INT NOT NULL,
     precio_compra_unitario DECIMAL(10,2) NOT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
@@ -133,11 +80,7 @@ CREATE TABLE detalle_compra (
         REFERENCES productos(id_producto) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ==============================================================================
--- 4. MÓDULO DE CLIENTES
--- Regla de negocio: cada cliente tiene un LÍMITE de crédito y un SALDO DEUDOR
--- (deuda acumulada). Una venta a crédito se rechaza si saldo_deudor + compra > límite.
--- ==============================================================================
+-- [Semana 18] Tabla clientes
 CREATE TABLE clientes (
     id_cliente INT AUTO_INCREMENT PRIMARY KEY,
     tipo_documento ENUM('DNI', 'RUC', 'CE') NOT NULL DEFAULT 'DNI',
@@ -146,43 +89,39 @@ CREATE TABLE clientes (
     telefono VARCHAR(15) NULL,
     correo VARCHAR(100) NULL,
     estado_cliente ENUM('ACTIVO', 'INACTIVO') NOT NULL DEFAULT 'ACTIVO',
-    limite_credito DECIMAL(10,2) NOT NULL DEFAULT 0.00,  -- límite máximo de crédito asignado
-    saldo_deudor DECIMAL(10,2) NOT NULL DEFAULT 0.00,    -- deuda acumulada actual del cliente
+    limite_credito DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    saldo_deudor DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     CONSTRAINT uk_cliente_documento UNIQUE (tipo_documento, numero_documento),
     CONSTRAINT ck_cliente_credito CHECK (limite_credito >= 0 AND saldo_deudor >= 0)
 ) ENGINE=InnoDB;
 
--- ==============================================================================
--- 5. MÓDULO DE VENTAS (CLIENTE realiza VENTA; EMPLEADO atiende VENTA;
---    VENTA compuesta por DETALLE_VENTA)
--- Toda venta genera su comprobante; condicion_pago dice si fue AL CONTADO o A CRÉDITO.
--- ==============================================================================
+-- [Semana 18] Tabla ventas
 CREATE TABLE ventas (
     id_venta INT AUTO_INCREMENT PRIMARY KEY,
     numero_ticket VARCHAR(20) NOT NULL UNIQUE,
     fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     total_pagar DECIMAL(10,2) NOT NULL DEFAULT 0,
     condicion_pago ENUM('CONTADO', 'CREDITO') NOT NULL DEFAULT 'CONTADO',
-    medio_pago ENUM('EFECTIVO', 'YAPE', 'PLIN', 'TRANSFERENCIA') NULL,   -- solo en ventas al contado
+    medio_pago ENUM('EFECTIVO', 'YAPE', 'PLIN', 'TRANSFERENCIA') NULL,
     estado_venta ENUM('COMPLETADA', 'ANULADA') NOT NULL DEFAULT 'COMPLETADA',
-    empleado_id INT NOT NULL,                            -- EMPLEADO atiende (1 a 0..*)
-    cliente_id INT NULL,                                 -- CLIENTE realiza (0..1 a 0..*): al contado puede ser público general
+    empleado_id INT NOT NULL,
+    cliente_id INT NULL,
     CONSTRAINT ck_venta_pago CHECK (
         (condicion_pago = 'CONTADO' AND medio_pago IS NOT NULL)
         OR (condicion_pago = 'CREDITO' AND cliente_id IS NOT NULL AND medio_pago IS NULL)
     ),
     CONSTRAINT fk_venta_empleado FOREIGN KEY (empleado_id)
         REFERENCES empleados(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE,
-    -- Sin ON UPDATE CASCADE: MySQL no permite usar en un CHECK una columna con acción referencial.
     CONSTRAINT fk_venta_cliente FOREIGN KEY (cliente_id)
         REFERENCES clientes(id_cliente) ON DELETE RESTRICT ON UPDATE RESTRICT,
     INDEX idx_venta_fecha (fecha_hora)
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla detalle_venta
 CREATE TABLE detalle_venta (
     id_detalle_venta INT AUTO_INCREMENT PRIMARY KEY,
-    venta_id INT NOT NULL,                               -- composición
-    producto_id INT NOT NULL,                            -- incluido en PRODUCTO
+    venta_id INT NOT NULL,
+    producto_id INT NOT NULL,
     cantidad INT NOT NULL,
     precio_unitario DECIMAL(10,2) NOT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
@@ -193,18 +132,15 @@ CREATE TABLE detalle_venta (
         REFERENCES productos(id_producto) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ==============================================================================
--- 6. MÓDULO DE CRÉDITOS (VENTA genera Credito; Credito tiene Cuota_Credito;
---    Credito recibe Abono_Credito; EMPLEADO registra Abono_Credito)
--- ==============================================================================
+-- [Semana 18] Tabla creditos
 CREATE TABLE creditos (
     id_credito INT AUTO_INCREMENT PRIMARY KEY,
-    venta_id INT NOT NULL UNIQUE,                        -- genera (1 a 0..1): una venta genera como máximo un crédito
-    monto_total DECIMAL(10,2) NOT NULL,                  -- monto financiado (total de la venta + interés)
-    saldo_pendiente DECIMAL(10,2) NOT NULL,              -- lo que falta pagar de este crédito
+    venta_id INT NOT NULL UNIQUE,
+    monto_total DECIMAL(10,2) NOT NULL,
+    saldo_pendiente DECIMAL(10,2) NOT NULL,
     numero_cuotas INT NOT NULL DEFAULT 1,
-    tasa_interes DECIMAL(5,2) NOT NULL DEFAULT 0.00,     -- % de interés (la bodega trabaja con 0.00 %)
-    fecha_vencimiento DATE NOT NULL,                     -- fecha límite para el pago final
+    tasa_interes DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+    fecha_vencimiento DATE NOT NULL,
     estado_credito ENUM('PENDIENTE', 'PAGADO', 'VENCIDO') NOT NULL DEFAULT 'PENDIENTE',
     CONSTRAINT ck_credito_valores CHECK (monto_total > 0 AND saldo_pendiente >= 0
                                          AND saldo_pendiente <= monto_total),
@@ -214,12 +150,13 @@ CREATE TABLE creditos (
         REFERENCES ventas(id_venta) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla cuotas_credito
 CREATE TABLE cuotas_credito (
     id_cuota INT AUTO_INCREMENT PRIMARY KEY,
-    credito_id INT NOT NULL,                             -- composición: las cuotas no existen sin su crédito
-    numero_cuota INT NOT NULL,                           -- número correlativo de la cuota
+    credito_id INT NOT NULL,
+    numero_cuota INT NOT NULL,
     monto_cuota DECIMAL(10,2) NOT NULL,
-    fecha_vencimiento DATE NOT NULL,                     -- fecha límite de la cuota
+    fecha_vencimiento DATE NOT NULL,
     estado_cuota ENUM('PENDIENTE', 'PAGADA') NOT NULL DEFAULT 'PENDIENTE',
     CONSTRAINT uk_cuota_numero UNIQUE (credito_id, numero_cuota),
     CONSTRAINT ck_cuota_monto CHECK (monto_cuota > 0),
@@ -227,10 +164,11 @@ CREATE TABLE cuotas_credito (
         REFERENCES creditos(id_credito) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- [Semana 18] Tabla abonos_credito
 CREATE TABLE abonos_credito (
     id_abono INT AUTO_INCREMENT PRIMARY KEY,
-    credito_id INT NOT NULL,                             -- Credito recibe (1 a 0..*)
-    empleado_id INT NOT NULL,                            -- EMPLEADO registra (1 a 0..*)
+    credito_id INT NOT NULL,
+    empleado_id INT NOT NULL,
     fecha_abono DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     monto_abonado DECIMAL(10,2) NOT NULL,
     medio_pago ENUM('EFECTIVO', 'YAPE', 'PLIN', 'TRANSFERENCIA') NOT NULL DEFAULT 'EFECTIVO',
@@ -241,26 +179,9 @@ CREATE TABLE abonos_credito (
         REFERENCES empleados(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ##############################################################################
--- [Semana 18 y 19] PROCEDIMIENTOS BASE DEL EQUIPO, LOGIN Y DATOS DE PRUEBA
--- ##############################################################################
-
--- ==============================================================================
--- PROCEDIMIENTOS ALMACENADOS (SPs) - TRANSACCIONES Y CONSULTAS
--- Patrón de la clase: cada tabla tiene su sp_listar_... y su sp_registrar_...
--- Los errores de negocio se lanzan con SIGNAL SQLSTATE '45000' y el mensaje llega
--- a Python como excepción; el modelo hace commit() o rollback().
--- Este archivo se puede ejecutar más de una vez (cada SP hace DROP IF EXISTS).
--- ==============================================================================
 DELIMITER //
 
--- ##############################################################################
--- MÓDULO 1: SEGURIDAD Y EMPLEADOS (USUARIO + EMPLEADO)
--- ##############################################################################
-
--- SP: Recuperar el empleado ACTIVO por su DNI (USUARIO.iniciar_sesion). MySQL NO compara
--- contraseñas: solo devuelve el registro con su hash; la validación BCrypt la hace Python.
--- [Semana 19] Login: lo usa AuthController para validar el DNI y comparar la clave con BCrypt
+-- [Semana 19] Login por DNI
 DROP PROCEDURE IF EXISTS sp_obtener_empleado_por_dni //
 CREATE PROCEDURE sp_obtener_empleado_por_dni(
     IN p_dni CHAR(8)
@@ -272,7 +193,7 @@ BEGIN
     LIMIT 1;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar empleados
 DROP PROCEDURE IF EXISTS sp_listar_empleados //
 CREATE PROCEDURE sp_listar_empleados()
 BEGIN
@@ -281,8 +202,7 @@ BEGIN
     ORDER BY apellidos, nombres;
 END //
 
--- SP: Registrar empleado. Recibe la clave YA ENCRIPTADA (hash BCrypt), nunca la clave en texto plano.
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar empleado
 DROP PROCEDURE IF EXISTS sp_registrar_empleado //
 CREATE PROCEDURE sp_registrar_empleado(
     IN p_dni CHAR(8),
@@ -299,18 +219,14 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- ##############################################################################
--- MÓDULO 2: CATÁLOGO (CATEGORIA y PRODUCTO)
--- ##############################################################################
-
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar categorias
 DROP PROCEDURE IF EXISTS sp_listar_categorias //
 CREATE PROCEDURE sp_listar_categorias()
 BEGIN
     SELECT id_categoria, nombre FROM categorias ORDER BY nombre;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar categoria
 DROP PROCEDURE IF EXISTS sp_registrar_categoria //
 CREATE PROCEDURE sp_registrar_categoria(
     IN p_nombre VARCHAR(60)
@@ -320,7 +236,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Actualizar categoria
 DROP PROCEDURE IF EXISTS sp_actualizar_categoria //
 CREATE PROCEDURE sp_actualizar_categoria(
     IN p_id_categoria INT,
@@ -333,7 +249,7 @@ BEGIN
     UPDATE categorias SET nombre = p_nombre WHERE id_categoria = p_id_categoria;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar productos
 DROP PROCEDURE IF EXISTS sp_listar_productos //
 CREATE PROCEDURE sp_listar_productos()
 BEGIN
@@ -344,7 +260,7 @@ BEGIN
     ORDER BY p.nombre_producto;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar producto
 DROP PROCEDURE IF EXISTS sp_registrar_producto //
 CREATE PROCEDURE sp_registrar_producto(
     IN p_codigo_barras VARCHAR(20),
@@ -360,8 +276,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- PRODUCTO.buscar_producto(): por parte del nombre o por código de barras exacto
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Buscar producto
 DROP PROCEDURE IF EXISTS sp_buscar_producto //
 CREATE PROCEDURE sp_buscar_producto(
     IN p_texto VARCHAR(100)
@@ -376,8 +291,7 @@ BEGIN
     ORDER BY p.nombre_producto;
 END //
 
--- PRODUCTO.actualizar_stock(): cantidad positiva suma, negativa resta. Nunca deja el stock negativo.
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Actualizar stock producto
 DROP PROCEDURE IF EXISTS sp_actualizar_stock_producto //
 CREATE PROCEDURE sp_actualizar_stock_producto(
     IN p_id_producto INT,
@@ -395,18 +309,14 @@ BEGIN
     UPDATE productos SET stock_actual = stock_actual + p_cantidad WHERE id_producto = p_id_producto;
 END //
 
--- ##############################################################################
--- MÓDULO 3: PROVEEDORES Y COMPRAS (Compra compuesta por Detalle_compra)
--- ##############################################################################
-
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar proveedores
 DROP PROCEDURE IF EXISTS sp_listar_proveedores //
 CREATE PROCEDURE sp_listar_proveedores()
 BEGIN
     SELECT id_proveedor, ruc, razon_social, telefono FROM proveedores ORDER BY razon_social;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar proveedor
 DROP PROCEDURE IF EXISTS sp_registrar_proveedor //
 CREATE PROCEDURE sp_registrar_proveedor(
     IN p_ruc CHAR(11),
@@ -418,7 +328,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar compras
 DROP PROCEDURE IF EXISTS sp_listar_compras //
 CREATE PROCEDURE sp_listar_compras()
 BEGIN
@@ -430,8 +340,7 @@ BEGIN
     LIMIT 20;
 END //
 
--- Cabecera de la compra (el total se acumula con los detalles)
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar compra
 DROP PROCEDURE IF EXISTS sp_registrar_compra //
 CREATE PROCEDURE sp_registrar_compra(
     IN p_numero_comprobante VARCHAR(20),
@@ -444,8 +353,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- Detalle de compra: guarda la línea, SUMA el stock del producto y acumula el total
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Insertar detalle compra
 DROP PROCEDURE IF EXISTS sp_insertar_detalle_compra //
 CREATE PROCEDURE sp_insertar_detalle_compra(
     IN p_compra_id INT,
@@ -464,7 +372,7 @@ BEGIN
     UPDATE compras SET total_compra = total_compra + v_subtotal WHERE id_compra = p_compra_id;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar detalle compra
 DROP PROCEDURE IF EXISTS sp_listar_detalle_compra //
 CREATE PROCEDURE sp_listar_detalle_compra(
     IN p_compra_id INT
@@ -478,11 +386,7 @@ BEGIN
     ORDER BY d.id_detalle_compra;
 END //
 
--- ##############################################################################
--- MÓDULO 4: CLIENTES (con límite de crédito y saldo deudor)
--- ##############################################################################
-
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Listar clientes
 DROP PROCEDURE IF EXISTS sp_listar_clientes //
 CREATE PROCEDURE sp_listar_clientes()
 BEGIN
@@ -491,7 +395,7 @@ BEGIN
     FROM clientes ORDER BY nombre_completo;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Obtener cliente
 DROP PROCEDURE IF EXISTS sp_obtener_cliente //
 CREATE PROCEDURE sp_obtener_cliente(
     IN p_id_cliente INT
@@ -502,7 +406,7 @@ BEGIN
     FROM clientes WHERE id_cliente = p_id_cliente;
 END //
 
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Registrar cliente
 DROP PROCEDURE IF EXISTS sp_registrar_cliente //
 CREATE PROCEDURE sp_registrar_cliente(
     IN p_tipo_documento VARCHAR(5),
@@ -521,8 +425,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- Editar el límite de crédito: no puede quedar por debajo de lo que el cliente ya debe
--- [Semana 18] SP base del equipo (bd_bodega original)
+-- [Semana 18] Actualizar limite credito
 DROP PROCEDURE IF EXISTS sp_actualizar_limite_credito //
 CREATE PROCEDURE sp_actualizar_limite_credito(
     IN p_id_cliente INT,
@@ -540,11 +443,7 @@ BEGIN
     UPDATE clientes SET limite_credito = p_limite_credito WHERE id_cliente = p_id_cliente;
 END //
 
--- ##############################################################################
--- MÓDULO 5: VENTAS (VENTA compuesta por DETALLE_VENTA) Y COMPROBANTE
--- ##############################################################################
-
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Listar ventas dia
 DROP PROCEDURE IF EXISTS sp_listar_ventas_dia //
 CREATE PROCEDURE sp_listar_ventas_dia(
     IN p_fecha DATE
@@ -559,8 +458,7 @@ BEGIN
     ORDER BY v.fecha_hora DESC, v.id_venta DESC;
 END //
 
--- Cabecera de venta. A crédito: el cliente es obligatorio, debe estar ACTIVO y no lleva medio de pago.
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Registrar venta
 DROP PROCEDURE IF EXISTS sp_registrar_venta //
 CREATE PROCEDURE sp_registrar_venta(
     IN p_numero_ticket VARCHAR(20),
@@ -586,8 +484,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- Detalle de venta: valida el stock, lo DESCUENTA y acumula el total de la venta
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Insertar detalle venta
 DROP PROCEDURE IF EXISTS sp_insertar_detalle_venta //
 CREATE PROCEDURE sp_insertar_detalle_venta(
     IN p_venta_id INT,
@@ -619,8 +516,7 @@ BEGIN
     UPDATE ventas SET total_pagar = total_pagar + v_subtotal WHERE id_venta = p_venta_id;
 END //
 
--- VENTA.generar_comprobante(): tres resultados -> 1) cabecera, 2) detalle, 3) cuotas (vacío si fue al contado)
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Generar comprobante venta
 DROP PROCEDURE IF EXISTS sp_generar_comprobante_venta //
 CREATE PROCEDURE sp_generar_comprobante_venta(
     IN p_venta_id INT
@@ -651,8 +547,7 @@ BEGIN
     ORDER BY q.numero_cuota;
 END //
 
--- Reporte de ventas del día por condición y medio de pago
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Reporte ventas diarias
 DROP PROCEDURE IF EXISTS sp_reporte_ventas_diarias //
 CREATE PROCEDURE sp_reporte_ventas_diarias(
     IN p_fecha DATE
@@ -666,15 +561,7 @@ BEGIN
     ORDER BY condicion_pago, medio_pago;
 END //
 
--- ##############################################################################
--- MÓDULO 6: CRÉDITOS, CUOTAS Y ABONOS
--- VENTA genera Credito (1 a 0..1) / Credito tiene Cuota_Credito (1 a 1..*) /
--- Credito recibe Abono_Credito (1 a 0..*)
--- ##############################################################################
-
--- Crédito de una venta. Regla de negocio: saldo_deudor + monto_total <= limite_credito,
--- si no se rechaza. Al registrarse, la deuda del cliente SUBE por el monto financiado.
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Registrar credito
 DROP PROCEDURE IF EXISTS sp_registrar_credito //
 CREATE PROCEDURE sp_registrar_credito(
     IN p_venta_id INT,
@@ -716,8 +603,7 @@ BEGIN
     UPDATE clientes SET saldo_deudor = saldo_deudor + p_monto_total WHERE id_cliente = v_cliente;
 END //
 
--- Cuota del cronograma (el cronograma lo calcula Credito.calcular_cronograma() en Python)
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Registrar cuota credito
 DROP PROCEDURE IF EXISTS sp_registrar_cuota_credito //
 CREATE PROCEDURE sp_registrar_cuota_credito(
     IN p_credito_id INT,
@@ -730,8 +616,7 @@ BEGIN
     VALUES (p_credito_id, p_numero_cuota, p_monto_cuota, p_fecha_vencimiento);
 END //
 
--- Credito.actualizar_estado() en la BD: los créditos con deuda cuya fecha ya pasó quedan VENCIDO
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Marcar creditos vencidos
 DROP PROCEDURE IF EXISTS sp_marcar_creditos_vencidos //
 CREATE PROCEDURE sp_marcar_creditos_vencidos()
 BEGIN
@@ -740,8 +625,7 @@ BEGIN
     SELECT ROW_COUNT() AS creditos_vencidos;
 END //
 
--- Cuentas por cobrar: el cliente se obtiene a través de la venta (Cliente -> Venta -> Credito)
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Listar creditos
 DROP PROCEDURE IF EXISTS sp_listar_creditos //
 CREATE PROCEDURE sp_listar_creditos()
 BEGIN
@@ -755,7 +639,7 @@ BEGIN
     ORDER BY FIELD(cr.estado_credito, 'VENCIDO', 'PENDIENTE', 'PAGADO'), cr.fecha_vencimiento, cr.id_credito;
 END //
 
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Listar cuotas credito
 DROP PROCEDURE IF EXISTS sp_listar_cuotas_credito //
 CREATE PROCEDURE sp_listar_cuotas_credito(
     IN p_credito_id INT
@@ -767,7 +651,7 @@ BEGIN
     ORDER BY numero_cuota;
 END //
 
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Listar abonos credito
 DROP PROCEDURE IF EXISTS sp_listar_abonos_credito //
 CREATE PROCEDURE sp_listar_abonos_credito(
     IN p_credito_id INT
@@ -781,9 +665,7 @@ BEGIN
     ORDER BY a.fecha_abono, a.id_abono;
 END //
 
--- Registrar abono: rechaza abonos mayores a la deuda; baja el saldo del crédito y la deuda del
--- cliente; marca como PAGADA cada cuota que el total abonado ya cubre; si no queda deuda, PAGADO.
--- [Módulo 5 - pendiente] SP base del equipo; lo usará el módulo de Ventas/Créditos cuando se implemente
+-- [Módulo 5 - pendiente] Registrar abono credito
 DROP PROCEDURE IF EXISTS sp_registrar_abono_credito //
 CREATE PROCEDURE sp_registrar_abono_credito(
     IN p_credito_id INT,
@@ -817,7 +699,6 @@ BEGIN
     UPDATE creditos SET saldo_pendiente = saldo_pendiente - p_monto_abonado WHERE id_credito = p_credito_id;
     UPDATE clientes SET saldo_deudor = GREATEST(saldo_deudor - p_monto_abonado, 0) WHERE id_cliente = v_cliente;
 
-    -- Cuotas: se pagan en orden; una cuota queda PAGADA cuando lo abonado cubre su monto acumulado
     SET v_pagado = v_monto_total - (v_saldo - p_monto_abonado);
     UPDATE cuotas_credito q
     INNER JOIN (SELECT id_cuota, SUM(monto_cuota) OVER (ORDER BY numero_cuota) AS acumulado
@@ -830,20 +711,16 @@ END //
 
 DELIMITER ;
 
--- ==============================================================================
--- [Semana 19] DATOS SEMILLA DE PRUEBA (SEEDERS): usuarios con clave BCrypt para el login
--- ==============================================================================
--- Empleados. Las claves se guardan con BCrypt (factor de costo 12):
---   administrador -> DNI 12345678, contraseña admin123
---   cajero        -> DNI 87654321, contraseña caja123
+-- [Semana 19] Datos de prueba: empleados
 INSERT INTO empleados (id_usuario, clave_hash, dni, nombres, apellidos, telefono, correo, rol) VALUES
 (1, '$2b$12$qbZinTP74MLwxx1n11Q9veUyn2cLaC1Dzx62lNKAkTn.hpGe6Z2iq', '12345678', 'Alejandro', 'Rioja Santisteban', '999111222', 'admin@bodegadt.pe', 'ADMINISTRADOR'),
 (2, '$2b$12$EvXydUod2LYbZfIVqcAmKO7LvIROuykBArYG0/fVv/Je6YCGi22pe', '87654321', 'Rosa', 'Pérez Díaz', '999333444', 'rosa@bodegadt.pe', 'CAJERO');
 
--- Catálogo
+-- [Semana 19] Datos de prueba: categorias
 INSERT INTO categorias (id_categoria, nombre) VALUES
 (1, 'Abarrotes'), (2, 'Lácteos'), (3, 'Bebidas'), (4, 'Limpieza');
 
+-- [Semana 19] Datos de prueba: productos
 INSERT INTO productos (id_producto, codigo_barras, nombre_producto, precio_producto, stock_actual, stock_minimo, categoria_id) VALUES
 (1, '7751234000011', 'Arroz Costeño 1 kg', 4.50, 40, 10, 1),
 (2, '7751234000028', 'Aceite Primor 1 L', 9.80, 25, 8, 1),
@@ -851,36 +728,18 @@ INSERT INTO productos (id_producto, codigo_barras, nombre_producto, precio_produ
 (4, '7751234000042', 'Gaseosa Inca Kola 1.5 L', 7.50, 20, 6, 3),
 (5, '7751234000059', 'Detergente Bolívar 800 g', 11.00, 5, 6, 4);
 
--- Proveedor
+-- [Semana 19] Datos de prueba: proveedores
 INSERT INTO proveedores (id_proveedor, ruc, razon_social, telefono) VALUES
 (1, '20123456789', 'Distribuidora Norte S.A.C.', '074222333');
 
--- Clientes: María tiene S/ 200 de límite; Pedro no tiene crédito (límite 0: solo compra al contado)
+-- [Semana 19] Datos de prueba: clientes
 INSERT INTO clientes (id_cliente, tipo_documento, numero_documento, nombre_completo, telefono, limite_credito, saldo_deudor) VALUES
 (1, 'DNI', '45678912', 'María López Torres', '988777666', 200.00, 0.00),
 (2, 'DNI', '41234567', 'Pedro Gil Ramos', '977666555', 0.00, 0.00);
 
--- ##############################################################################
--- [Semanas 20 a 23] MANTENIMIENTO (CRUD) DE LAS 5 TABLAS
--- ##############################################################################
-
--- ==============================================================================
--- BODEGA D&T — PROCEDIMIENTOS S20 a S23 (modelo rioja-biblioteca)
--- NO borra ni modifica tablas ni datos: se ejecuta DESPUÉS de bd_bodega.sql y
--- procedimientos.sql del equipo, sobre la base existente.
---   [Semana 20] listar / buscar (Top 20)
---   [Semana 21] registrar en transacción con parámetro OUT p_id_generado
---   [Semana 22] obtener por id + actualizar en transacción (ACID)
---   [Semana 23] eliminar: lógico (desactivar) o físico (falla con 1451 si tiene historial)
--- ==============================================================================
-
 DELIMITER $$
 
--- ##############################################################################
--- MÓDULO 1 — EMPLEADOS (Tejeda)
--- ##############################################################################
-
--- [Semana 20] Lista los empleados (Top 20) filtrando por DNI, nombres, apellidos o correo
+-- [Semana 20] Listar empleados (Top 20)
 DROP PROCEDURE IF EXISTS sp_empleados_listar $$
 CREATE PROCEDURE sp_empleados_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -901,7 +760,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Devuelve un empleado por su ID oculto (para llenar el formulario de edición)
+-- [Semana 22] Obtener empleado por id
 DROP PROCEDURE IF EXISTS sp_empleado_obtener_por_id $$
 CREATE PROCEDURE sp_empleado_obtener_por_id(IN p_id_usuario INT)
 BEGIN
@@ -910,7 +769,7 @@ BEGIN
     WHERE id_usuario = p_id_usuario;
 END $$
 
--- [Semana 21] Registro transaccional: valida duplicados y devuelve el ID por el parámetro OUT
+-- [Semana 21] Registrar empleado (transacción + OUT id)
 DROP PROCEDURE IF EXISTS sp_empleado_registrar $$
 CREATE PROCEDURE sp_empleado_registrar(
     IN  p_dni         CHAR(8),
@@ -923,7 +782,6 @@ CREATE PROCEDURE sp_empleado_registrar(
     OUT p_id_generado INT
 )
 BEGIN
-    -- Si algo falla, se deshace todo y el error llega a Python
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -946,7 +804,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualización transaccional (ACID). p_clave_hash = '' conserva la contraseña actual
+-- [Semana 22] Actualizar empleado (ACID)
 DROP PROCEDURE IF EXISTS sp_empleado_actualizar $$
 CREATE PROCEDURE sp_empleado_actualizar(
     IN p_id_usuario INT,
@@ -967,7 +825,6 @@ BEGIN
 
     START TRANSACTION;
 
-    -- Validación defensiva: el DNI y el correo no pueden chocar con OTRO empleado
     IF EXISTS (SELECT 1 FROM empleados WHERE dni = p_dni AND id_usuario <> p_id_usuario) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El DNI ingresado pertenece a otro empleado.';
     END IF;
@@ -976,12 +833,10 @@ BEGIN
     END IF;
 
     IF p_clave_hash = '' THEN
-        -- Se conserva la contraseña (hash BCrypt) anterior
         UPDATE empleados SET dni = p_dni, nombres = p_nombres, apellidos = p_apellidos,
                telefono = p_telefono, correo = p_correo, rol = p_rol
         WHERE id_usuario = p_id_usuario;
     ELSE
-        -- Se guarda el nuevo hash que calculó el controlador
         UPDATE empleados SET dni = p_dni, nombres = p_nombres, apellidos = p_apellidos,
                telefono = p_telefono, correo = p_correo, rol = p_rol, clave_hash = p_clave_hash
         WHERE id_usuario = p_id_usuario;
@@ -990,14 +845,14 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Baja lógica: desactiva el acceso y conserva el historial (ventas, compras)
+-- [Semana 23] Baja lógica de empleado
 DROP PROCEDURE IF EXISTS sp_empleado_eliminar_logico $$
 CREATE PROCEDURE sp_empleado_eliminar_logico(IN p_id_usuario INT)
 BEGIN
     UPDATE empleados SET es_activo = 0 WHERE id_usuario = p_id_usuario;
 END $$
 
--- [Semana 23] Borrado físico: falla con el error 1451 si el empleado tiene ventas o compras
+-- [Semana 23] Eliminar empleado (falla con 1451 si tiene historial)
 DROP PROCEDURE IF EXISTS sp_empleado_eliminar_fisico $$
 CREATE PROCEDURE sp_empleado_eliminar_fisico(IN p_id_usuario INT)
 BEGIN
@@ -1011,12 +866,7 @@ BEGIN
     COMMIT;
 END $$
 
-
--- ##############################################################################
--- MÓDULO 2 — CATEGORÍAS (Soto)
--- ##############################################################################
-
--- [Semana 20] Lista las categorías con cuántos productos tiene cada una (Top 20)
+-- [Semana 20] Listar categorias (Top 20)
 DROP PROCEDURE IF EXISTS sp_categorias_listar $$
 CREATE PROCEDURE sp_categorias_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1032,14 +882,14 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Devuelve una categoría por su ID oculto
+-- [Semana 22] Obtener categoria por id
 DROP PROCEDURE IF EXISTS sp_categoria_obtener_por_id $$
 CREATE PROCEDURE sp_categoria_obtener_por_id(IN p_id_categoria INT)
 BEGIN
     SELECT id_categoria, nombre FROM categorias WHERE id_categoria = p_id_categoria;
 END $$
 
--- [Semana 21] Registro transaccional con parámetro OUT
+-- [Semana 21] Registrar categoria (transacción + OUT id)
 DROP PROCEDURE IF EXISTS sp_categoria_registrar $$
 CREATE PROCEDURE sp_categoria_registrar(IN p_nombre VARCHAR(60), OUT p_id_generado INT)
 BEGIN
@@ -1059,7 +909,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualización transaccional
+-- [Semana 22] Actualizar categoria (ACID)
 DROP PROCEDURE IF EXISTS sp_categoria_actualizar $$
 CREATE PROCEDURE sp_categoria_actualizar(IN p_id_categoria INT, IN p_nombre VARCHAR(60))
 BEGIN
@@ -1078,7 +928,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Borrado físico: falla con 1451 si la categoría tiene productos
+-- [Semana 23] Eliminar categoria (falla con 1451 si tiene historial)
 DROP PROCEDURE IF EXISTS sp_categoria_eliminar_fisico $$
 CREATE PROCEDURE sp_categoria_eliminar_fisico(IN p_id_categoria INT)
 BEGIN
@@ -1092,12 +942,7 @@ BEGIN
     COMMIT;
 END $$
 
-
--- ##############################################################################
--- MÓDULO 2 — PRODUCTOS (Rioja)
--- ##############################################################################
-
--- [Semana 20] Lista los productos (Top 20) con su categoría y el estado del stock
+-- [Semana 20] Listar productos (Top 20)
 DROP PROCEDURE IF EXISTS sp_productos_listar $$
 CREATE PROCEDURE sp_productos_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1118,7 +963,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Devuelve un producto por su ID oculto
+-- [Semana 22] Obtener producto por id
 DROP PROCEDURE IF EXISTS sp_producto_obtener_por_id $$
 CREATE PROCEDURE sp_producto_obtener_por_id(IN p_id_producto INT)
 BEGIN
@@ -1127,7 +972,7 @@ BEGIN
     FROM productos WHERE id_producto = p_id_producto;
 END $$
 
--- [Semana 21] Registro transaccional con parámetro OUT
+-- [Semana 21] Registrar producto (transacción + OUT id)
 DROP PROCEDURE IF EXISTS sp_producto_registrar $$
 CREATE PROCEDURE sp_producto_registrar(
     IN  p_codigo_barras VARCHAR(20),
@@ -1159,7 +1004,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualización transaccional
+-- [Semana 22] Actualizar producto (ACID)
 DROP PROCEDURE IF EXISTS sp_producto_actualizar $$
 CREATE PROCEDURE sp_producto_actualizar(
     IN p_id_producto   INT,
@@ -1190,7 +1035,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Borrado físico: falla con 1451 si el producto ya se vendió o se compró
+-- [Semana 23] Eliminar producto (falla con 1451 si tiene historial)
 DROP PROCEDURE IF EXISTS sp_producto_eliminar_fisico $$
 CREATE PROCEDURE sp_producto_eliminar_fisico(IN p_id_producto INT)
 BEGIN
@@ -1204,12 +1049,7 @@ BEGIN
     COMMIT;
 END $$
 
-
--- ##############################################################################
--- MÓDULO 3 — PROVEEDORES (Neyra)
--- ##############################################################################
-
--- [Semana 20] Lista los proveedores (Top 20) con cuántas compras se le hicieron
+-- [Semana 20] Listar proveedores (Top 20)
 DROP PROCEDURE IF EXISTS sp_proveedores_listar $$
 CREATE PROCEDURE sp_proveedores_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1228,14 +1068,14 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Devuelve un proveedor por su ID oculto
+-- [Semana 22] Obtener proveedor por id
 DROP PROCEDURE IF EXISTS sp_proveedor_obtener_por_id $$
 CREATE PROCEDURE sp_proveedor_obtener_por_id(IN p_id_proveedor INT)
 BEGIN
     SELECT id_proveedor, ruc, razon_social, telefono FROM proveedores WHERE id_proveedor = p_id_proveedor;
 END $$
 
--- [Semana 21] Registro transaccional con parámetro OUT
+-- [Semana 21] Registrar proveedor (transacción + OUT id)
 DROP PROCEDURE IF EXISTS sp_proveedor_registrar $$
 CREATE PROCEDURE sp_proveedor_registrar(
     IN  p_ruc          CHAR(11),
@@ -1260,7 +1100,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualización transaccional
+-- [Semana 22] Actualizar proveedor (ACID)
 DROP PROCEDURE IF EXISTS sp_proveedor_actualizar $$
 CREATE PROCEDURE sp_proveedor_actualizar(
     IN p_id_proveedor INT,
@@ -1285,7 +1125,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Borrado físico: falla con 1451 si el proveedor tiene compras registradas
+-- [Semana 23] Eliminar proveedor (falla con 1451 si tiene historial)
 DROP PROCEDURE IF EXISTS sp_proveedor_eliminar_fisico $$
 CREATE PROCEDURE sp_proveedor_eliminar_fisico(IN p_id_proveedor INT)
 BEGIN
@@ -1299,12 +1139,7 @@ BEGIN
     COMMIT;
 END $$
 
-
--- ##############################################################################
--- MÓDULO 4 — CLIENTES (Caicay)
--- ##############################################################################
-
--- [Semana 20] Lista los clientes (Top 20) con su límite de crédito y deuda actual
+-- [Semana 20] Listar clientes (Top 20)
 DROP PROCEDURE IF EXISTS sp_clientes_listar $$
 CREATE PROCEDURE sp_clientes_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1323,7 +1158,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Devuelve un cliente por su ID oculto
+-- [Semana 22] Obtener cliente por id
 DROP PROCEDURE IF EXISTS sp_cliente_obtener_por_id $$
 CREATE PROCEDURE sp_cliente_obtener_por_id(IN p_id_cliente INT)
 BEGIN
@@ -1332,7 +1167,7 @@ BEGIN
     FROM clientes WHERE id_cliente = p_id_cliente;
 END $$
 
--- [Semana 21] Registro transaccional con parámetro OUT
+-- [Semana 21] Registrar cliente (transacción + OUT id)
 DROP PROCEDURE IF EXISTS sp_cliente_registrar $$
 CREATE PROCEDURE sp_cliente_registrar(
     IN  p_tipo_documento   VARCHAR(5),
@@ -1362,7 +1197,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualización transaccional (regla: el límite no puede quedar debajo de la deuda)
+-- [Semana 22] Actualizar cliente (ACID)
 DROP PROCEDURE IF EXISTS sp_cliente_actualizar $$
 CREATE PROCEDURE sp_cliente_actualizar(
     IN p_id_cliente       INT,
@@ -1399,14 +1234,14 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Baja lógica: el cliente queda INACTIVO y se conserva su historial
+-- [Semana 23] Baja lógica de cliente
 DROP PROCEDURE IF EXISTS sp_cliente_eliminar_logico $$
 CREATE PROCEDURE sp_cliente_eliminar_logico(IN p_id_cliente INT)
 BEGIN
     UPDATE clientes SET estado_cliente = 'INACTIVO' WHERE id_cliente = p_id_cliente;
 END $$
 
--- [Semana 23] Borrado físico: falla con 1451 si el cliente tiene ventas o créditos
+-- [Semana 23] Eliminar cliente (falla con 1451 si tiene historial)
 DROP PROCEDURE IF EXISTS sp_cliente_eliminar_fisico $$
 CREATE PROCEDURE sp_cliente_eliminar_fisico(IN p_id_cliente INT)
 BEGIN
@@ -1422,21 +1257,14 @@ END $$
 
 DELIMITER ;
 
--- ##############################################################################
--- [Semana 25] REPORTES CON FILTROS MULTINIVEL
--- ##############################################################################
-
--- ==============================================================================
--- [Semana 25] PROCEDIMIENTOS DE REPORTE CON FILTROS MULTINIVEL (uno por integrante)
--- ==============================================================================
 DELIMITER $$
 
--- [Semana 25] Reporte de empleados (Tejeda)
+-- [Semana 25] Reporte de empleados con filtros
 DROP PROCEDURE IF EXISTS sp_empleados_filtrar_multinivel $$
 CREATE PROCEDURE sp_empleados_filtrar_multinivel(
-    IN p_rol VARCHAR(20),       -- 'TODOS' para todos
-    IN p_solo_activos INT,      -- 1 = solo activos, 0 = todos
-    IN p_criterio VARCHAR(100)  -- DNI o apellidos
+    IN p_rol VARCHAR(20),
+    IN p_solo_activos INT,
+    IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT id_usuario, dni,
@@ -1451,12 +1279,12 @@ BEGIN
     ORDER BY apellidos ASC;
 END $$
 
--- [Semana 25] Reporte de productos (Rioja)
+-- [Semana 25] Reporte de productos con filtros
 DROP PROCEDURE IF EXISTS sp_productos_filtrar_multinivel $$
 CREATE PROCEDURE sp_productos_filtrar_multinivel(
-    IN p_categoria_id INT,      -- 0 para todas
-    IN p_solo_stock_bajo INT,   -- 1 = solo los que están en el mínimo o debajo
-    IN p_criterio VARCHAR(100)  -- nombre o código de barras
+    IN p_categoria_id INT,
+    IN p_solo_stock_bajo INT,
+    IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT p.id_producto, IFNULL(p.codigo_barras, '') AS codigo_barras, p.nombre_producto,
@@ -1471,11 +1299,11 @@ BEGIN
     ORDER BY p.nombre_producto ASC;
 END $$
 
--- [Semana 25] Reporte de categorias (Soto)
+-- [Semana 25] Reporte de categorias con filtros
 DROP PROCEDURE IF EXISTS sp_categorias_filtrar_multinivel $$
 CREATE PROCEDURE sp_categorias_filtrar_multinivel(
-    IN p_uso VARCHAR(20),       -- 'TODAS', 'CON PRODUCTOS' o 'SIN PRODUCTOS'
-    IN p_criterio VARCHAR(100)  -- nombre de la categoría
+    IN p_uso VARCHAR(20),
+    IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT c.id_categoria, c.nombre,
@@ -1491,12 +1319,12 @@ BEGIN
     ORDER BY c.nombre ASC;
 END $$
 
--- [Semana 25] Reporte de proveedores (Neyra)
+-- [Semana 25] Reporte de proveedores con filtros
 DROP PROCEDURE IF EXISTS sp_proveedores_filtrar_multinivel $$
 CREATE PROCEDURE sp_proveedores_filtrar_multinivel(
-    IN p_telefono VARCHAR(20),   -- 'TODOS', 'CON TELÉFONO' o 'SIN TELÉFONO'
-    IN p_solo_con_compras INT,   -- 1 = solo los que ya nos vendieron
-    IN p_criterio VARCHAR(100)   -- RUC o razón social
+    IN p_telefono VARCHAR(20),
+    IN p_solo_con_compras INT,
+    IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT pr.id_proveedor, pr.ruc, pr.razon_social,
@@ -1515,13 +1343,13 @@ BEGIN
     ORDER BY pr.razon_social ASC;
 END $$
 
--- [Semana 25] Reporte de clientes (Caicay)
+-- [Semana 25] Reporte de clientes con filtros
 DROP PROCEDURE IF EXISTS sp_clientes_filtrar_multinivel $$
 CREATE PROCEDURE sp_clientes_filtrar_multinivel(
-    IN p_tipo_documento VARCHAR(5),  -- 'TODOS', 'DNI', 'RUC' o 'CE'
-    IN p_solo_activos INT,           -- 1 = solo ACTIVO
-    IN p_solo_con_deuda INT,         -- 1 = solo saldo_deudor > 0
-    IN p_criterio VARCHAR(100)       -- documento o nombre
+    IN p_tipo_documento VARCHAR(5),
+    IN p_solo_activos INT,
+    IN p_solo_con_deuda INT,
+    IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT id_cliente, tipo_documento, numero_documento, nombre_completo,
@@ -1538,23 +1366,14 @@ END $$
 
 DELIMITER ;
 
--- ##############################################################################
--- [Semana 27] TABLEROS (DASHBOARDS)
--- ##############################################################################
-
--- ##############################################################################
--- [Semana 27] TABLERO GERENCIAL DE INVENTARIO (Dashboard) — Módulo 2 (Rioja + Soto)
--- MySQL hace el cálculo en el servidor con funciones de agregación (COUNT y SUM).
--- IFNULL(..., 0): si un filtro no encuentra registros devuelve 0 y no NULL.
--- ##############################################################################
 DELIMITER $$
 
--- [Semana 27] KPI: 1 sola fila con los totales del inventario según los filtros
+-- [Semana 27] Tablero: estadisticas inventario
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_inventario $$
 CREATE PROCEDURE sp_dashboard_estadisticas_inventario(
-    IN p_categoria_id    INT,          -- 0 = todas las categorías
-    IN p_rango_precio    VARCHAR(20),  -- 'TODOS', 'Hasta S/ 5', 'S/ 5 a S/ 10', 'Más de S/ 10'
-    IN p_solo_stock_bajo INT           -- 1 = solo productos en el mínimo o debajo
+    IN p_categoria_id    INT,
+    IN p_rango_precio    VARCHAR(20),
+    IN p_solo_stock_bajo INT
 )
 BEGIN
     SELECT
@@ -1572,7 +1391,7 @@ BEGIN
       AND (p_solo_stock_bajo = 0 OR p.stock_actual <= p.stock_minimo);
 END $$
 
--- [Semana 27] Barras: cuántos productos (normales y con stock bajo) tiene cada categoría
+-- [Semana 27] Tablero: productos por categoria
 DROP PROCEDURE IF EXISTS sp_dashboard_productos_por_categoria $$
 CREATE PROCEDURE sp_dashboard_productos_por_categoria(
     IN p_categoria_id    INT,
@@ -1598,21 +1417,14 @@ END $$
 
 DELIMITER ;
 
--- [Semana 27] Prueba: debe devolver 1 fila con 5 columnas numéricas (sin NULL)
--- CALL sp_dashboard_estadisticas_inventario(0, 'TODOS', 0);
--- CALL sp_dashboard_productos_por_categoria(0, 'TODOS', 0);
-
--- ##############################################################################
--- [Semana 27] TABLEROS DE TEJEDA (empleados), NEYRA (proveedores) y CAICAY (clientes)
--- ##############################################################################
 DELIMITER $$
 
--- [Semana 27] Tablero Gerencial de Empleados (Tejeda): 1 sola fila con los totales
+-- [Semana 27] Tablero: estadisticas empleados
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_empleados $$
 CREATE PROCEDURE sp_dashboard_estadisticas_empleados(
-    IN p_rol VARCHAR(20),       -- 'TODOS' o el rol
-    IN p_contacto VARCHAR(20),  -- 'TODOS', 'CON CORREO' o 'SIN CORREO'
-    IN p_solo_activos INT       -- 1 = solo activos
+    IN p_rol VARCHAR(20),
+    IN p_contacto VARCHAR(20),
+    IN p_solo_activos INT
 )
 BEGIN
     SELECT
@@ -1630,12 +1442,12 @@ BEGIN
       AND (p_solo_activos = 0 OR es_activo = 1);
 END $$
 
--- [Semana 27] Tablero Gerencial de Proveedores (Neyra): 1 sola fila con los totales
+-- [Semana 27] Tablero: estadisticas proveedores
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_proveedores $$
 CREATE PROCEDURE sp_dashboard_estadisticas_proveedores(
-    IN p_tipo VARCHAR(20),         -- 'TODOS', 'EMPRESA' o 'PERSONA NATURAL'
-    IN p_telefono VARCHAR(20),     -- 'TODOS', 'CON TELÉFONO' o 'SIN TELÉFONO'
-    IN p_solo_con_compras INT      -- 1 = solo los que ya nos vendieron
+    IN p_tipo VARCHAR(20),
+    IN p_telefono VARCHAR(20),
+    IN p_solo_con_compras INT
 )
 BEGIN
     SELECT
@@ -1655,12 +1467,12 @@ BEGIN
            OR EXISTS (SELECT 1 FROM compras c WHERE c.proveedor_id = pr.id_proveedor));
 END $$
 
--- [Semana 27] Tablero Gerencial de Clientes (Caicay): 1 sola fila con los totales
+-- [Semana 27] Tablero: estadisticas clientes
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_clientes $$
 CREATE PROCEDURE sp_dashboard_estadisticas_clientes(
-    IN p_tipo_documento VARCHAR(5),  -- 'TODOS', 'DNI', 'RUC' o 'CE'
-    IN p_solo_activos INT,           -- 1 = solo ACTIVO
-    IN p_solo_con_deuda INT          -- 1 = solo saldo_deudor > 0
+    IN p_tipo_documento VARCHAR(5),
+    IN p_solo_activos INT,
+    IN p_solo_con_deuda INT
 )
 BEGIN
     SELECT
@@ -1679,13 +1491,7 @@ END $$
 
 DELIMITER ;
 
--- ##############################################################################
--- [Semana 29] USUARIO ADMINISTRADOR PERSONAL (OPCIONAL)
--- ##############################################################################
-
--- [Semana 29] Usuario administrador personal (opcional). Ejecutar DESPUÉS de 01..05.
--- Login: DNI 60884341 / contraseña admin123 (se guarda como hash BCrypt, rounds=12)
-
+-- [Semana 29] Usuario administrador personal (opcional)
 INSERT INTO empleados (clave_hash, es_activo, dni, nombres, apellidos, rol)
 VALUES ('$2b$12$IRCxWK5p54uqyVXorhYRJ.BGoArL5Rk89uJkD/WS3F76CfDDc.WXG', 1,
         '60884341', 'Alejandro', 'Rioja', 'ADMINISTRADOR')
