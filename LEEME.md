@@ -8,13 +8,13 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 4. `python src/main.py` → DNI **12345678** / **admin123** (ADMINISTRADOR) · 87654321 / caja123 (CAJERO: no ve Empleados)
 
 ## Quién presenta qué
-| Integrante | S18–S23 (CRUD) | S25–S26 (Reporte) | S27 (Tablero) |
+| Integrante | S18–S23 (menú Mantenimiento) | S25–S26 (menú Reportes) | S27 (menú Tableros) |
 |---|---|---|---|
-| Tejeda | `main_empleados.py` + login | `main_reporte_empleados.py` | `main_dashboard_empleado.py` |
-| Rioja | `main_productos.py` | `main_reporte_productos.py` | `main_dashboard.py` (Inventario) |
-| Soto | `main_categorias.py` | `main_reporte_categorias.py` | combo de categorías y barras del Tablero de Inventario |
-| Neyra | `main_proveedores.py` | `main_reporte_proveedores.py` | `main_dashboard_proveedor.py` |
-| Caicay | `main_clientes.py` | `main_reporte_clientes.py` | `main_dashboard_cliente.py` |
+| Tejeda | Empleados + login | Empleados | Empleados |
+| Rioja | Productos | Productos | Inventario |
+| Soto | Categorías | Categorías | combo de categorías y barras del Tablero de Inventario |
+| Neyra | Proveedores | Proveedores | Proveedores |
+| Caicay | Clientes | Clientes | Clientes |
 | Rioja + Tejeda | Módulo 5: ventas y transacciones (en proceso) | | |
 
 ## Semanas
