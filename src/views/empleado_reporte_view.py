@@ -3,9 +3,9 @@ import html
 from datetime import datetime
 from PySide6.QtGui import QTextDocument, QPageLayout
 from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
-# [Semana 29] csv, Path, QIcon, QSize y QFileDialog para exportar a Excel
+# [Semana 29] csv, ruta de recursos, QIcon, QSize y QFileDialog para exportar a Excel
 import csv
-from pathlib import Path
+from utilidades.recurso_util import obtener_ruta_recurso
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QWidget, QTableWidgetItem, QMessageBox, QHeaderView, QFileDialog
@@ -26,8 +26,8 @@ class EmpleadoReporteView(QWidget, Ui_Form):
         super().__init__(parent)
         self.setupUi(self)
 
-        # [Semana 29] Botón Exportar a Excel: icono portable (pathlib), ToolTip y evento clicked
-        ruta_iconos = Path(__file__).resolve().parent.parent / "assets" / "icons"
+        # [Semana 29] Botón Exportar a Excel: icono portable, ToolTip y evento clicked
+        ruta_iconos = obtener_ruta_recurso("assets/icons")    # [Semana 31]
         icono_excel = ruta_iconos / "excel.png"
         if icono_excel.exists():
             self.btn_exportar.setText("")
@@ -40,7 +40,7 @@ class EmpleadoReporteView(QWidget, Ui_Form):
         """)
         self.btn_exportar.clicked.connect(self._exportar_a_excel)
 
-        # [Semana 30] Botón Imprimir / PDF: icono portable (pathlib), ToolTip y evento clicked
+        # [Semana 30] Botón Imprimir / PDF: icono portable, ToolTip y evento clicked
         icono_imprimir = ruta_iconos / "impresora.png"
         if icono_imprimir.exists():
             self.btn_imprimir.setText("")

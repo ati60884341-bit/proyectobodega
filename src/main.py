@@ -1,11 +1,15 @@
 import sys
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QDialog
+from utilidades.recurso_util import obtener_ruta_recurso
 from views.login_dialog import LoginDialog
 from views.main_window import MainWindow
 
 
 def principal():
     aplicacion = QApplication(sys.argv)
+    # [Semana 31] Icono de la aplicación en la ventana y la barra de tareas
+    aplicacion.setWindowIcon(QIcon(str(obtener_ruta_recurso("assets/icons/app_icon.png"))))
 
     # [Semana 19] 1. Despliegue modal del control de acceso
     cuadro_login = LoginDialog()

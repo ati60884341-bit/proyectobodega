@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 .vscode/
 *.egg-info/
+
+# [Semana 31] empaquetado y configuración local
+build/
+dist/
+*.spec
+config.ini

@@ -4,7 +4,7 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 ## Cómo ejecutar
 1. MySQL Workbench: abra `sql/procedimientos_bodega.sql` y ejecútelo completo (rayo ⚡). Es un solo script con la base, los procedimientos y los datos de prueba, cada parte marcada con su `[Semana N]`.
 2. `python -m venv .venv` → `.venv\Scripts\Activate.ps1` → `pip install -r requirements.txt`
-3. Tu contraseña de MySQL en `src/database/conexion_bd.py`
+3. Copia `config.example.ini` como `config.ini` y pon tu contraseña de MySQL
 4. `python src/main.py` → DNI **12345678** / **admin123** (ADMINISTRADOR) · 87654321 / caja123 (CAJERO: no ve Empleados)
 
 ## Quién presenta qué
@@ -31,5 +31,6 @@ PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su 
 | 27 | Tableros gerenciales: KPIs, pastel y barras (QtCharts) + botón TX — menú **Tableros** |
 | 29 | Exportar a Excel: botón `btn_exportar` (icono `src/assets/icons/excel.png`, ToolTip) en los reportes de Empleados, Productos, Categorías, Proveedores y Clientes; `QFileDialog` + CSV `utf-8-sig` con `;`; valida tabla vacía y `PermissionError` |
 | 30 | Imprimir / Guardar PDF: botón `btn_imprimir` (icono `src/assets/icons/impresora.png`, ToolTip) en los 5 reportes; documento ejecutivo HTML con `html.escape`, fecha y filtros aplicados; `QPrinter` horizontal + `QTextDocument` + `QPrintPreviewDialog`; valida grilla vacía |
+| 31 | Empaquetado: `config.ini` externo, icono de la aplicación, `.\empaquetar.ps1` genera `dist\SistemaGestion\SistemaGestion.exe`; `sql/02_usuario_remoto.sql` para cliente-servidor |
 
 Si cambias un `.ui` en Qt Designer: `pyside6-uic src/views/ui/frm_X.ui -o src/views/frm_X_ui.py`
