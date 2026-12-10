@@ -72,6 +72,9 @@ class ProductoFormDialog(QDialog, Ui_ProductoFormDialog):
             indice = self.cbo_categoria_id.findData(datos['categoria_id'])
             if indice >= 0:
                 self.cbo_categoria_id.setCurrentIndex(indice)
+            # [Semana 22] Inmutabilidad de identidad: el código de barras (clave natural) no se edita
+            if datos['codigo_barras']:
+                self.txt_codigo_barras.setReadOnly(True)
         except BodegaException as error:
             QMessageBox.critical(self, "Error de Persistencia", str(error))
             self.btn_guardar.setEnabled(False)

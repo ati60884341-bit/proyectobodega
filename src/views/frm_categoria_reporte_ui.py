@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QGroupBox,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
+    QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+    QLineEdit, QPushButton, QSizePolicy, QTableWidget,
+    QTableWidgetItem, QVBoxLayout, QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
@@ -52,6 +52,11 @@ class Ui_Form(object):
         self.cbo_uso.setObjectName(u"cbo_uso")
 
         self.lay_filtros.addWidget(self.cbo_uso)
+
+        self.chk_stock_bajo = QCheckBox(self.grp_filtros)
+        self.chk_stock_bajo.setObjectName(u"chk_stock_bajo")
+
+        self.lay_filtros.addWidget(self.chk_stock_bajo)
 
         self.txt_buscar = QLineEdit(self.grp_filtros)
         self.txt_buscar.setObjectName(u"txt_buscar")
@@ -132,6 +137,7 @@ class Ui_Form(object):
         self.cbo_uso.setItemText(1, QCoreApplication.translate("Form", u"CON PRODUCTOS", None))
         self.cbo_uso.setItemText(2, QCoreApplication.translate("Form", u"SIN PRODUCTOS", None))
 
+        self.chk_stock_bajo.setText(QCoreApplication.translate("Form", u"Solo con stock bajo", None))
         self.txt_buscar.setPlaceholderText(QCoreApplication.translate("Form", u"Buscar por nombre de la categor\u00eda...", None))
         self.btn_limpiar.setText(QCoreApplication.translate("Form", u"Limpiar", None))
         ___qtablewidgetitem = self.tbl_reporte.horizontalHeaderItem(0)

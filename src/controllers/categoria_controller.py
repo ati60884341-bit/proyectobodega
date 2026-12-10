@@ -75,6 +75,6 @@ class CategoriaController:
     # ------------------------------------------------------------------
     # [Semana 25] Reporte con filtros multinivel
     # ------------------------------------------------------------------
-    def filtrar_reporte(self, uso: str, criterio: str) -> list:
+    def filtrar_reporte(self, uso: str, solo_stock_bajo: bool, criterio: str) -> list:
         # Sin checkboxes que convertir
-        return self._modelo.filtrar_multinivel(uso, (criterio or '').strip())
+        return self._modelo.filtrar_multinivel(uso, 1 if solo_stock_bajo else 0, (criterio or '').strip())

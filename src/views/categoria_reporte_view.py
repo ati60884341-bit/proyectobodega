@@ -66,6 +66,8 @@ class CategoriaReporteView(QWidget, Ui_Form):
 
         # [Semana 25] Cada filtro dispara la consulta multinivel
         self.cbo_uso.currentIndexChanged.connect(self._aplicar_filtros)
+        # [Semana 25] Tercer filtro: solo categorías con algún producto en stock bajo
+        self.chk_stock_bajo.toggled.connect(self._aplicar_filtros)
         # [Semana 26] El texto espera 450 ms (Debounce) y el botón Limpiar reinicia todo
         self.txt_buscar.textChanged.connect(self._al_escribir_busqueda)
         self.btn_limpiar.clicked.connect(self._limpiar_todos_los_filtros)
@@ -89,11 +91,12 @@ class CategoriaReporteView(QWidget, Ui_Form):
     # [Semana 26] Restablece los filtros sin disparar consultas redundantes (blockSignals)
     def _limpiar_todos_los_filtros(self):
         self._timer_busqueda.stop()
-        controles = (self.cbo_uso, self.txt_buscar)
+        controles = (self.cbo_uso, self.chk_stock_bajo, self.txt_buscar)
         for control in controles:
             control.blockSignals(True)
 
         self.cbo_uso.setCurrentIndex(0)
+        self.chk_stock_bajo.setChecked(False)
         self.txt_buscar.clear()
 
         for control in controles:
@@ -105,9 +108,10 @@ class CategoriaReporteView(QWidget, Ui_Form):
     def _aplicar_filtros(self):
         try:
             uso = self.cbo_uso.currentText()
+            solo_stock_bajo = self.chk_stock_bajo.isChecked()
             criterio = self.txt_buscar.text()
 
-            lista_filtrada = self._controlador.filtrar_reporte(uso, criterio)
+            lista_filtrada = self._controlador.filtrar_reporte(uso, solo_stock_bajo, criterio)
             self._renderizar_tabla(lista_filtrada)
             # [Semana 26] Contador de resultados
             self._actualizar_feedback_ux(len(lista_filtrada))
@@ -246,6 +250,7 @@ class CategoriaReporteView(QWidget, Ui_Form):
         fecha_actual = datetime.now().strftime("%d/%m/%Y %H:%M")
         filtros_activos = (
             f"Uso: {self.cbo_uso.currentText()} | "
+            f"Solo con stock bajo: {'Sí' if self.chk_stock_bajo.isChecked() else 'No'} | "
             f"Búsqueda: '{self.txt_buscar.text().strip() or 'Todos'}'"
         )
 

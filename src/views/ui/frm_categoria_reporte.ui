@@ -23,6 +23,7 @@
         <item><property name="text"><string>SIN PRODUCTOS</string></property></item>
        </widget>
       </item>
+      <item><widget class="QCheckBox" name="chk_stock_bajo"><property name="text"><string>Solo con stock bajo</string></property></widget></item>
       <item><widget class="QLineEdit" name="txt_buscar"><property name="placeholderText"><string>Buscar por nombre de la categoría...</string></property></widget></item>
       <item><widget class="QPushButton" name="btn_limpiar"><property name="text"><string>Limpiar</string></property></widget></item>
      </layout>

@@ -27,8 +27,13 @@ class ProductoModel:
             )
             resultado = cursor.callproc('sp_producto_registrar', parametros)
             # [Semana 21] callproc devuelve la tupla con el parámetro OUT ya lleno (posición 6)
+            # [Semana 21] Confirma la transacción en Python (commit)
+            conexion.commit()
             return resultado[6]
         except Exception as error:
+            # [Semana 21] Ante cualquier fallo se deshace la transacción (rollback)
+            if conexion and conexion.is_connected():
+                conexion.rollback()
             # [Semana 21] Si el SP lanzó un SIGNAL (45000) mostramos solo su mensaje
             if getattr(error, "sqlstate", None) == "45000":
                 raise BodegaException(error.msg)
@@ -79,8 +84,13 @@ class ProductoModel:
                 producto.categoria_id
             )
             cursor.callproc('sp_producto_actualizar', parametros)
+            # [Semana 22] Confirma la transacción en Python (commit)
+            conexion.commit()
             return True
         except Exception as error:
+            # [Semana 22] Ante cualquier fallo se deshace la transacción (rollback)
+            if conexion and conexion.is_connected():
+                conexion.rollback()
             if getattr(error, "sqlstate", None) == "45000":
                 raise BodegaException(error.msg)
             raise BodegaException(f"Falla transaccional al actualizar: {error}")
@@ -124,6 +134,9 @@ class ProductoModel:
             conexion.commit()
             return True
         except Exception as error:
+            # [Semana 23] Ante cualquier fallo se deshace la transacción (rollback)
+            if conexion and conexion.is_connected():
+                conexion.rollback()
             if "1451" in str(error) or "foreign key" in str(error).lower():
                 raise IntegridadReferencialError(
                     "Integridad Referencial: no se puede eliminar porque tiene registros vinculados "

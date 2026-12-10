@@ -1,12 +1,12 @@
 -- procedimientos_bodega.sql - Bodega D&T (S18 a S30)
 
--- [Semana 18] Base de datos bd_bodega
+-- [Semana 18] Base de datos bd_bodega - Equipo
 DROP DATABASE IF EXISTS bd_bodega;
 CREATE DATABASE bd_bodega CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bd_bodega;
 SET NAMES utf8mb4;
 
--- [Semana 18] Tabla empleados
+-- [Semana 18] Tabla empleados - Tejeda
 CREATE TABLE empleados (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     clave_hash VARCHAR(255) NOT NULL,
@@ -19,13 +19,13 @@ CREATE TABLE empleados (
     rol ENUM('ADMINISTRADOR', 'CAJERO', 'ALMACENERO') NOT NULL DEFAULT 'CAJERO'
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla categorias
+-- [Semana 18] Tabla categorias - Soto
 CREATE TABLE categorias (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(60) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla productos
+-- [Semana 18] Tabla productos - Rioja
 CREATE TABLE productos (
     id_producto INT AUTO_INCREMENT PRIMARY KEY,
     codigo_barras VARCHAR(20) NULL UNIQUE,
@@ -41,7 +41,7 @@ CREATE TABLE productos (
     INDEX idx_producto_nombre (nombre_producto)
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla proveedores
+-- [Semana 18] Tabla proveedores - Neyra
 CREATE TABLE proveedores (
     id_proveedor INT AUTO_INCREMENT PRIMARY KEY,
     ruc CHAR(11) NOT NULL UNIQUE,
@@ -49,7 +49,7 @@ CREATE TABLE proveedores (
     telefono VARCHAR(15) NULL
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla compras
+-- [Semana 18] Tabla compras - Neyra
 CREATE TABLE compras (
     id_compra INT AUTO_INCREMENT PRIMARY KEY,
     numero_comprobante VARCHAR(20) NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE compras (
         REFERENCES empleados(id_usuario) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla detalle_compra
+-- [Semana 18] Tabla detalle_compra - Neyra
 CREATE TABLE detalle_compra (
     id_detalle_compra INT AUTO_INCREMENT PRIMARY KEY,
     compra_id INT NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE detalle_compra (
         REFERENCES productos(id_producto) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla clientes
+-- [Semana 18] Tabla clientes - Caicay
 CREATE TABLE clientes (
     id_cliente INT AUTO_INCREMENT PRIMARY KEY,
     tipo_documento ENUM('DNI', 'RUC', 'CE') NOT NULL DEFAULT 'DNI',
@@ -95,7 +95,7 @@ CREATE TABLE clientes (
     CONSTRAINT ck_cliente_credito CHECK (limite_credito >= 0 AND saldo_deudor >= 0)
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla ventas
+-- [Semana 18] Tabla ventas - Rioja + Tejeda
 CREATE TABLE ventas (
     id_venta INT AUTO_INCREMENT PRIMARY KEY,
     numero_ticket VARCHAR(20) NOT NULL UNIQUE,
@@ -117,7 +117,7 @@ CREATE TABLE ventas (
     INDEX idx_venta_fecha (fecha_hora)
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla detalle_venta
+-- [Semana 18] Tabla detalle_venta - Rioja + Tejeda
 CREATE TABLE detalle_venta (
     id_detalle_venta INT AUTO_INCREMENT PRIMARY KEY,
     venta_id INT NOT NULL,
@@ -132,7 +132,7 @@ CREATE TABLE detalle_venta (
         REFERENCES productos(id_producto) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla creditos
+-- [Semana 18] Tabla creditos - Rioja + Tejeda
 CREATE TABLE creditos (
     id_credito INT AUTO_INCREMENT PRIMARY KEY,
     venta_id INT NOT NULL UNIQUE,
@@ -150,7 +150,7 @@ CREATE TABLE creditos (
         REFERENCES ventas(id_venta) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla cuotas_credito
+-- [Semana 18] Tabla cuotas_credito - Rioja + Tejeda
 CREATE TABLE cuotas_credito (
     id_cuota INT AUTO_INCREMENT PRIMARY KEY,
     credito_id INT NOT NULL,
@@ -164,7 +164,7 @@ CREATE TABLE cuotas_credito (
         REFERENCES creditos(id_credito) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- [Semana 18] Tabla abonos_credito
+-- [Semana 18] Tabla abonos_credito - Rioja + Tejeda
 CREATE TABLE abonos_credito (
     id_abono INT AUTO_INCREMENT PRIMARY KEY,
     credito_id INT NOT NULL,
@@ -181,7 +181,7 @@ CREATE TABLE abonos_credito (
 
 DELIMITER //
 
--- [Semana 19] Login por DNI
+-- [Semana 19] Login por DNI - Tejeda
 DROP PROCEDURE IF EXISTS sp_obtener_empleado_por_dni //
 CREATE PROCEDURE sp_obtener_empleado_por_dni(
     IN p_dni CHAR(8)
@@ -193,7 +193,7 @@ BEGIN
     LIMIT 1;
 END //
 
--- [Semana 18] Listar empleados
+-- [Semana 18] Listar empleados - Tejeda
 DROP PROCEDURE IF EXISTS sp_listar_empleados //
 CREATE PROCEDURE sp_listar_empleados()
 BEGIN
@@ -202,7 +202,7 @@ BEGIN
     ORDER BY apellidos, nombres;
 END //
 
--- [Semana 18] Registrar empleado
+-- [Semana 18] Registrar empleado - Tejeda
 DROP PROCEDURE IF EXISTS sp_registrar_empleado //
 CREATE PROCEDURE sp_registrar_empleado(
     IN p_dni CHAR(8),
@@ -219,14 +219,14 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Listar categorias
+-- [Semana 18] Listar categorias - Soto
 DROP PROCEDURE IF EXISTS sp_listar_categorias //
 CREATE PROCEDURE sp_listar_categorias()
 BEGIN
     SELECT id_categoria, nombre FROM categorias ORDER BY nombre;
 END //
 
--- [Semana 18] Registrar categoria
+-- [Semana 18] Registrar categoria - Soto
 DROP PROCEDURE IF EXISTS sp_registrar_categoria //
 CREATE PROCEDURE sp_registrar_categoria(
     IN p_nombre VARCHAR(60)
@@ -236,7 +236,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Actualizar categoria
+-- [Semana 18] Actualizar categoria - Soto
 DROP PROCEDURE IF EXISTS sp_actualizar_categoria //
 CREATE PROCEDURE sp_actualizar_categoria(
     IN p_id_categoria INT,
@@ -249,7 +249,7 @@ BEGIN
     UPDATE categorias SET nombre = p_nombre WHERE id_categoria = p_id_categoria;
 END //
 
--- [Semana 18] Listar productos
+-- [Semana 18] Listar productos - Rioja
 DROP PROCEDURE IF EXISTS sp_listar_productos //
 CREATE PROCEDURE sp_listar_productos()
 BEGIN
@@ -260,7 +260,7 @@ BEGIN
     ORDER BY p.nombre_producto;
 END //
 
--- [Semana 18] Registrar producto
+-- [Semana 18] Registrar producto - Rioja
 DROP PROCEDURE IF EXISTS sp_registrar_producto //
 CREATE PROCEDURE sp_registrar_producto(
     IN p_codigo_barras VARCHAR(20),
@@ -276,7 +276,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Buscar producto
+-- [Semana 18] Buscar producto - Rioja
 DROP PROCEDURE IF EXISTS sp_buscar_producto //
 CREATE PROCEDURE sp_buscar_producto(
     IN p_texto VARCHAR(100)
@@ -291,7 +291,7 @@ BEGIN
     ORDER BY p.nombre_producto;
 END //
 
--- [Semana 18] Actualizar stock producto
+-- [Semana 18] Actualizar stock producto - Rioja
 DROP PROCEDURE IF EXISTS sp_actualizar_stock_producto //
 CREATE PROCEDURE sp_actualizar_stock_producto(
     IN p_id_producto INT,
@@ -309,14 +309,14 @@ BEGIN
     UPDATE productos SET stock_actual = stock_actual + p_cantidad WHERE id_producto = p_id_producto;
 END //
 
--- [Semana 18] Listar proveedores
+-- [Semana 18] Listar proveedores - Neyra
 DROP PROCEDURE IF EXISTS sp_listar_proveedores //
 CREATE PROCEDURE sp_listar_proveedores()
 BEGIN
     SELECT id_proveedor, ruc, razon_social, telefono FROM proveedores ORDER BY razon_social;
 END //
 
--- [Semana 18] Registrar proveedor
+-- [Semana 18] Registrar proveedor - Neyra
 DROP PROCEDURE IF EXISTS sp_registrar_proveedor //
 CREATE PROCEDURE sp_registrar_proveedor(
     IN p_ruc CHAR(11),
@@ -328,7 +328,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Listar compras
+-- [Semana 18] Listar compras - Neyra
 DROP PROCEDURE IF EXISTS sp_listar_compras //
 CREATE PROCEDURE sp_listar_compras()
 BEGIN
@@ -340,7 +340,7 @@ BEGIN
     LIMIT 20;
 END //
 
--- [Semana 18] Registrar compra
+-- [Semana 18] Registrar compra - Neyra
 DROP PROCEDURE IF EXISTS sp_registrar_compra //
 CREATE PROCEDURE sp_registrar_compra(
     IN p_numero_comprobante VARCHAR(20),
@@ -353,7 +353,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Insertar detalle compra
+-- [Semana 18] Insertar detalle compra - Neyra
 DROP PROCEDURE IF EXISTS sp_insertar_detalle_compra //
 CREATE PROCEDURE sp_insertar_detalle_compra(
     IN p_compra_id INT,
@@ -372,7 +372,7 @@ BEGIN
     UPDATE compras SET total_compra = total_compra + v_subtotal WHERE id_compra = p_compra_id;
 END //
 
--- [Semana 18] Listar detalle compra
+-- [Semana 18] Listar detalle compra - Neyra
 DROP PROCEDURE IF EXISTS sp_listar_detalle_compra //
 CREATE PROCEDURE sp_listar_detalle_compra(
     IN p_compra_id INT
@@ -386,7 +386,7 @@ BEGIN
     ORDER BY d.id_detalle_compra;
 END //
 
--- [Semana 18] Listar clientes
+-- [Semana 18] Listar clientes - Caicay
 DROP PROCEDURE IF EXISTS sp_listar_clientes //
 CREATE PROCEDURE sp_listar_clientes()
 BEGIN
@@ -395,7 +395,7 @@ BEGIN
     FROM clientes ORDER BY nombre_completo;
 END //
 
--- [Semana 18] Obtener cliente
+-- [Semana 18] Obtener cliente - Caicay
 DROP PROCEDURE IF EXISTS sp_obtener_cliente //
 CREATE PROCEDURE sp_obtener_cliente(
     IN p_id_cliente INT
@@ -406,7 +406,7 @@ BEGIN
     FROM clientes WHERE id_cliente = p_id_cliente;
 END //
 
--- [Semana 18] Registrar cliente
+-- [Semana 18] Registrar cliente - Caicay
 DROP PROCEDURE IF EXISTS sp_registrar_cliente //
 CREATE PROCEDURE sp_registrar_cliente(
     IN p_tipo_documento VARCHAR(5),
@@ -425,7 +425,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Semana 18] Actualizar limite credito
+-- [Semana 18] Actualizar limite credito - Caicay
 DROP PROCEDURE IF EXISTS sp_actualizar_limite_credito //
 CREATE PROCEDURE sp_actualizar_limite_credito(
     IN p_id_cliente INT,
@@ -443,7 +443,7 @@ BEGIN
     UPDATE clientes SET limite_credito = p_limite_credito WHERE id_cliente = p_id_cliente;
 END //
 
--- [Módulo 5 - pendiente] Listar ventas dia
+-- [Módulo 5 - pendiente] Listar ventas dia - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_listar_ventas_dia //
 CREATE PROCEDURE sp_listar_ventas_dia(
     IN p_fecha DATE
@@ -458,7 +458,7 @@ BEGIN
     ORDER BY v.fecha_hora DESC, v.id_venta DESC;
 END //
 
--- [Módulo 5 - pendiente] Registrar venta
+-- [Módulo 5 - pendiente] Registrar venta - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_registrar_venta //
 CREATE PROCEDURE sp_registrar_venta(
     IN p_numero_ticket VARCHAR(20),
@@ -484,7 +484,7 @@ BEGIN
     SELECT LAST_INSERT_ID() AS id;
 END //
 
--- [Módulo 5 - pendiente] Insertar detalle venta
+-- [Módulo 5 - pendiente] Insertar detalle venta - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_insertar_detalle_venta //
 CREATE PROCEDURE sp_insertar_detalle_venta(
     IN p_venta_id INT,
@@ -516,7 +516,7 @@ BEGIN
     UPDATE ventas SET total_pagar = total_pagar + v_subtotal WHERE id_venta = p_venta_id;
 END //
 
--- [Módulo 5 - pendiente] Generar comprobante venta
+-- [Módulo 5 - pendiente] Generar comprobante venta - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_generar_comprobante_venta //
 CREATE PROCEDURE sp_generar_comprobante_venta(
     IN p_venta_id INT
@@ -547,7 +547,7 @@ BEGIN
     ORDER BY q.numero_cuota;
 END //
 
--- [Módulo 5 - pendiente] Reporte ventas diarias
+-- [Módulo 5 - pendiente] Reporte ventas diarias - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_reporte_ventas_diarias //
 CREATE PROCEDURE sp_reporte_ventas_diarias(
     IN p_fecha DATE
@@ -561,7 +561,7 @@ BEGIN
     ORDER BY condicion_pago, medio_pago;
 END //
 
--- [Módulo 5 - pendiente] Registrar credito
+-- [Módulo 5 - pendiente] Registrar credito - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_registrar_credito //
 CREATE PROCEDURE sp_registrar_credito(
     IN p_venta_id INT,
@@ -603,7 +603,7 @@ BEGIN
     UPDATE clientes SET saldo_deudor = saldo_deudor + p_monto_total WHERE id_cliente = v_cliente;
 END //
 
--- [Módulo 5 - pendiente] Registrar cuota credito
+-- [Módulo 5 - pendiente] Registrar cuota credito - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_registrar_cuota_credito //
 CREATE PROCEDURE sp_registrar_cuota_credito(
     IN p_credito_id INT,
@@ -616,7 +616,7 @@ BEGIN
     VALUES (p_credito_id, p_numero_cuota, p_monto_cuota, p_fecha_vencimiento);
 END //
 
--- [Módulo 5 - pendiente] Marcar creditos vencidos
+-- [Módulo 5 - pendiente] Marcar creditos vencidos - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_marcar_creditos_vencidos //
 CREATE PROCEDURE sp_marcar_creditos_vencidos()
 BEGIN
@@ -625,7 +625,7 @@ BEGIN
     SELECT ROW_COUNT() AS creditos_vencidos;
 END //
 
--- [Módulo 5 - pendiente] Listar creditos
+-- [Módulo 5 - pendiente] Listar creditos - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_listar_creditos //
 CREATE PROCEDURE sp_listar_creditos()
 BEGIN
@@ -639,7 +639,7 @@ BEGIN
     ORDER BY FIELD(cr.estado_credito, 'VENCIDO', 'PENDIENTE', 'PAGADO'), cr.fecha_vencimiento, cr.id_credito;
 END //
 
--- [Módulo 5 - pendiente] Listar cuotas credito
+-- [Módulo 5 - pendiente] Listar cuotas credito - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_listar_cuotas_credito //
 CREATE PROCEDURE sp_listar_cuotas_credito(
     IN p_credito_id INT
@@ -651,7 +651,7 @@ BEGIN
     ORDER BY numero_cuota;
 END //
 
--- [Módulo 5 - pendiente] Listar abonos credito
+-- [Módulo 5 - pendiente] Listar abonos credito - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_listar_abonos_credito //
 CREATE PROCEDURE sp_listar_abonos_credito(
     IN p_credito_id INT
@@ -665,7 +665,7 @@ BEGIN
     ORDER BY a.fecha_abono, a.id_abono;
 END //
 
--- [Módulo 5 - pendiente] Registrar abono credito
+-- [Módulo 5 - pendiente] Registrar abono credito - Rioja + Tejeda
 DROP PROCEDURE IF EXISTS sp_registrar_abono_credito //
 CREATE PROCEDURE sp_registrar_abono_credito(
     IN p_credito_id INT,
@@ -711,16 +711,16 @@ END //
 
 DELIMITER ;
 
--- [Semana 19] Datos de prueba: empleados
+-- [Semana 19] Datos de prueba: empleados - Tejeda
 INSERT INTO empleados (id_usuario, clave_hash, dni, nombres, apellidos, telefono, correo, rol) VALUES
 (1, '$2b$12$qbZinTP74MLwxx1n11Q9veUyn2cLaC1Dzx62lNKAkTn.hpGe6Z2iq', '12345678', 'Alejandro', 'Rioja Santisteban', '999111222', 'admin@bodegadt.pe', 'ADMINISTRADOR'),
 (2, '$2b$12$EvXydUod2LYbZfIVqcAmKO7LvIROuykBArYG0/fVv/Je6YCGi22pe', '87654321', 'Rosa', 'Pérez Díaz', '999333444', 'rosa@bodegadt.pe', 'CAJERO');
 
--- [Semana 19] Datos de prueba: categorias
+-- [Semana 19] Datos de prueba: categorias - Soto
 INSERT INTO categorias (id_categoria, nombre) VALUES
 (1, 'Abarrotes'), (2, 'Lácteos'), (3, 'Bebidas'), (4, 'Limpieza');
 
--- [Semana 19] Datos de prueba: productos
+-- [Semana 19] Datos de prueba: productos - Rioja
 INSERT INTO productos (id_producto, codigo_barras, nombre_producto, precio_producto, stock_actual, stock_minimo, categoria_id) VALUES
 (1, '7751234000011', 'Arroz Costeño 1 kg', 4.50, 40, 10, 1),
 (2, '7751234000028', 'Aceite Primor 1 L', 9.80, 25, 8, 1),
@@ -728,18 +728,18 @@ INSERT INTO productos (id_producto, codigo_barras, nombre_producto, precio_produ
 (4, '7751234000042', 'Gaseosa Inca Kola 1.5 L', 7.50, 20, 6, 3),
 (5, '7751234000059', 'Detergente Bolívar 800 g', 11.00, 5, 6, 4);
 
--- [Semana 19] Datos de prueba: proveedores
+-- [Semana 19] Datos de prueba: proveedores - Neyra
 INSERT INTO proveedores (id_proveedor, ruc, razon_social, telefono) VALUES
 (1, '20123456789', 'Distribuidora Norte S.A.C.', '074222333');
 
--- [Semana 19] Datos de prueba: clientes
+-- [Semana 19] Datos de prueba: clientes - Caicay
 INSERT INTO clientes (id_cliente, tipo_documento, numero_documento, nombre_completo, telefono, limite_credito, saldo_deudor) VALUES
 (1, 'DNI', '45678912', 'María López Torres', '988777666', 200.00, 0.00),
 (2, 'DNI', '41234567', 'Pedro Gil Ramos', '977666555', 0.00, 0.00);
 
 DELIMITER $$
 
--- [Semana 20] Listar empleados (Top 20)
+-- [Semana 20] Listar empleados (Top 20) - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleados_listar $$
 CREATE PROCEDURE sp_empleados_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -760,7 +760,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Obtener empleado por id
+-- [Semana 22] Obtener empleado por id - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleado_obtener_por_id $$
 CREATE PROCEDURE sp_empleado_obtener_por_id(IN p_id_usuario INT)
 BEGIN
@@ -769,7 +769,7 @@ BEGIN
     WHERE id_usuario = p_id_usuario;
 END $$
 
--- [Semana 21] Registrar empleado (transacción + OUT id)
+-- [Semana 21] Registrar empleado (transacción + OUT id) - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleado_registrar $$
 CREATE PROCEDURE sp_empleado_registrar(
     IN  p_dni         CHAR(8),
@@ -804,7 +804,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualizar empleado (ACID)
+-- [Semana 22] Actualizar empleado (ACID) - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleado_actualizar $$
 CREATE PROCEDURE sp_empleado_actualizar(
     IN p_id_usuario INT,
@@ -845,14 +845,14 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Baja lógica de empleado
+-- [Semana 23] Baja lógica de empleado - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleado_eliminar_logico $$
 CREATE PROCEDURE sp_empleado_eliminar_logico(IN p_id_usuario INT)
 BEGIN
     UPDATE empleados SET es_activo = 0 WHERE id_usuario = p_id_usuario;
 END $$
 
--- [Semana 23] Eliminar empleado (falla con 1451 si tiene historial)
+-- [Semana 23] Eliminar empleado (falla con 1451 si tiene historial) - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleado_eliminar_fisico $$
 CREATE PROCEDURE sp_empleado_eliminar_fisico(IN p_id_usuario INT)
 BEGIN
@@ -866,7 +866,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 20] Listar categorias (Top 20)
+-- [Semana 20] Listar categorias (Top 20) - Soto
 DROP PROCEDURE IF EXISTS sp_categorias_listar $$
 CREATE PROCEDURE sp_categorias_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -882,14 +882,14 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Obtener categoria por id
+-- [Semana 22] Obtener categoria por id - Soto
 DROP PROCEDURE IF EXISTS sp_categoria_obtener_por_id $$
 CREATE PROCEDURE sp_categoria_obtener_por_id(IN p_id_categoria INT)
 BEGIN
     SELECT id_categoria, nombre FROM categorias WHERE id_categoria = p_id_categoria;
 END $$
 
--- [Semana 21] Registrar categoria (transacción + OUT id)
+-- [Semana 21] Registrar categoria (transacción + OUT id) - Soto
 DROP PROCEDURE IF EXISTS sp_categoria_registrar $$
 CREATE PROCEDURE sp_categoria_registrar(IN p_nombre VARCHAR(60), OUT p_id_generado INT)
 BEGIN
@@ -909,7 +909,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualizar categoria (ACID)
+-- [Semana 22] Actualizar categoria (ACID) - Soto
 DROP PROCEDURE IF EXISTS sp_categoria_actualizar $$
 CREATE PROCEDURE sp_categoria_actualizar(IN p_id_categoria INT, IN p_nombre VARCHAR(60))
 BEGIN
@@ -928,7 +928,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Eliminar categoria (falla con 1451 si tiene historial)
+-- [Semana 23] Eliminar categoria (falla con 1451 si tiene historial) - Soto
 DROP PROCEDURE IF EXISTS sp_categoria_eliminar_fisico $$
 CREATE PROCEDURE sp_categoria_eliminar_fisico(IN p_id_categoria INT)
 BEGIN
@@ -942,7 +942,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 20] Listar productos (Top 20)
+-- [Semana 20] Listar productos (Top 20) - Rioja
 DROP PROCEDURE IF EXISTS sp_productos_listar $$
 CREATE PROCEDURE sp_productos_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -963,7 +963,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Obtener producto por id
+-- [Semana 22] Obtener producto por id - Rioja
 DROP PROCEDURE IF EXISTS sp_producto_obtener_por_id $$
 CREATE PROCEDURE sp_producto_obtener_por_id(IN p_id_producto INT)
 BEGIN
@@ -972,7 +972,7 @@ BEGIN
     FROM productos WHERE id_producto = p_id_producto;
 END $$
 
--- [Semana 21] Registrar producto (transacción + OUT id)
+-- [Semana 21] Registrar producto (transacción + OUT id) - Rioja
 DROP PROCEDURE IF EXISTS sp_producto_registrar $$
 CREATE PROCEDURE sp_producto_registrar(
     IN  p_codigo_barras VARCHAR(20),
@@ -1004,7 +1004,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualizar producto (ACID)
+-- [Semana 22] Actualizar producto (ACID) - Rioja
 DROP PROCEDURE IF EXISTS sp_producto_actualizar $$
 CREATE PROCEDURE sp_producto_actualizar(
     IN p_id_producto   INT,
@@ -1035,7 +1035,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Eliminar producto (falla con 1451 si tiene historial)
+-- [Semana 23] Eliminar producto (falla con 1451 si tiene historial) - Rioja
 DROP PROCEDURE IF EXISTS sp_producto_eliminar_fisico $$
 CREATE PROCEDURE sp_producto_eliminar_fisico(IN p_id_producto INT)
 BEGIN
@@ -1049,7 +1049,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 20] Listar proveedores (Top 20)
+-- [Semana 20] Listar proveedores (Top 20) - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedores_listar $$
 CREATE PROCEDURE sp_proveedores_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1068,14 +1068,14 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Obtener proveedor por id
+-- [Semana 22] Obtener proveedor por id - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedor_obtener_por_id $$
 CREATE PROCEDURE sp_proveedor_obtener_por_id(IN p_id_proveedor INT)
 BEGIN
     SELECT id_proveedor, ruc, razon_social, telefono FROM proveedores WHERE id_proveedor = p_id_proveedor;
 END $$
 
--- [Semana 21] Registrar proveedor (transacción + OUT id)
+-- [Semana 21] Registrar proveedor (transacción + OUT id) - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedor_registrar $$
 CREATE PROCEDURE sp_proveedor_registrar(
     IN  p_ruc          CHAR(11),
@@ -1100,7 +1100,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualizar proveedor (ACID)
+-- [Semana 22] Actualizar proveedor (ACID) - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedor_actualizar $$
 CREATE PROCEDURE sp_proveedor_actualizar(
     IN p_id_proveedor INT,
@@ -1125,7 +1125,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Eliminar proveedor (falla con 1451 si tiene historial)
+-- [Semana 23] Eliminar proveedor (falla con 1451 si tiene historial) - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedor_eliminar_fisico $$
 CREATE PROCEDURE sp_proveedor_eliminar_fisico(IN p_id_proveedor INT)
 BEGIN
@@ -1139,7 +1139,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 20] Listar clientes (Top 20)
+-- [Semana 20] Listar clientes (Top 20) - Caicay
 DROP PROCEDURE IF EXISTS sp_clientes_listar $$
 CREATE PROCEDURE sp_clientes_listar(IN p_criterio VARCHAR(100))
 BEGIN
@@ -1158,7 +1158,7 @@ BEGIN
     LIMIT 20;
 END $$
 
--- [Semana 22] Obtener cliente por id
+-- [Semana 22] Obtener cliente por id - Caicay
 DROP PROCEDURE IF EXISTS sp_cliente_obtener_por_id $$
 CREATE PROCEDURE sp_cliente_obtener_por_id(IN p_id_cliente INT)
 BEGIN
@@ -1167,7 +1167,7 @@ BEGIN
     FROM clientes WHERE id_cliente = p_id_cliente;
 END $$
 
--- [Semana 21] Registrar cliente (transacción + OUT id)
+-- [Semana 21] Registrar cliente (transacción + OUT id) - Caicay
 DROP PROCEDURE IF EXISTS sp_cliente_registrar $$
 CREATE PROCEDURE sp_cliente_registrar(
     IN  p_tipo_documento   VARCHAR(5),
@@ -1197,7 +1197,7 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 22] Actualizar cliente (ACID)
+-- [Semana 22] Actualizar cliente (ACID) - Caicay
 DROP PROCEDURE IF EXISTS sp_cliente_actualizar $$
 CREATE PROCEDURE sp_cliente_actualizar(
     IN p_id_cliente       INT,
@@ -1234,14 +1234,14 @@ BEGIN
     COMMIT;
 END $$
 
--- [Semana 23] Baja lógica de cliente
+-- [Semana 23] Baja lógica de cliente - Caicay
 DROP PROCEDURE IF EXISTS sp_cliente_eliminar_logico $$
 CREATE PROCEDURE sp_cliente_eliminar_logico(IN p_id_cliente INT)
 BEGIN
     UPDATE clientes SET estado_cliente = 'INACTIVO' WHERE id_cliente = p_id_cliente;
 END $$
 
--- [Semana 23] Eliminar cliente (falla con 1451 si tiene historial)
+-- [Semana 23] Eliminar cliente (falla con 1451 si tiene historial) - Caicay
 DROP PROCEDURE IF EXISTS sp_cliente_eliminar_fisico $$
 CREATE PROCEDURE sp_cliente_eliminar_fisico(IN p_id_cliente INT)
 BEGIN
@@ -1259,7 +1259,7 @@ DELIMITER ;
 
 DELIMITER $$
 
--- [Semana 25] Reporte de empleados con filtros
+-- [Semana 25] Reporte de empleados con filtros - Tejeda
 DROP PROCEDURE IF EXISTS sp_empleados_filtrar_multinivel $$
 CREATE PROCEDURE sp_empleados_filtrar_multinivel(
     IN p_rol VARCHAR(20),
@@ -1279,7 +1279,7 @@ BEGIN
     ORDER BY apellidos ASC;
 END $$
 
--- [Semana 25] Reporte de productos con filtros
+-- [Semana 25] Reporte de productos con filtros - Rioja
 DROP PROCEDURE IF EXISTS sp_productos_filtrar_multinivel $$
 CREATE PROCEDURE sp_productos_filtrar_multinivel(
     IN p_categoria_id INT,
@@ -1299,27 +1299,30 @@ BEGIN
     ORDER BY p.nombre_producto ASC;
 END $$
 
--- [Semana 25] Reporte de categorias con filtros
+-- [Semana 25] Reporte de categorias con filtros - Soto
 DROP PROCEDURE IF EXISTS sp_categorias_filtrar_multinivel $$
 CREATE PROCEDURE sp_categorias_filtrar_multinivel(
     IN p_uso VARCHAR(20),
+    IN p_solo_stock_bajo TINYINT,
     IN p_criterio VARCHAR(100)
 )
 BEGIN
     SELECT c.id_categoria, c.nombre,
            COUNT(p.id_producto) AS total_productos,
-           IFNULL(SUM(p.stock_actual), 0) AS stock_total
+           IFNULL(SUM(p.stock_actual), 0) AS stock_total,
+           IFNULL(SUM(CASE WHEN p.stock_actual <= p.stock_minimo THEN 1 ELSE 0 END), 0) AS productos_stock_bajo
     FROM categorias c
     LEFT JOIN productos p ON p.categoria_id = c.id_categoria
     WHERE (p_criterio = '' OR c.nombre LIKE CONCAT('%', p_criterio, '%'))
     GROUP BY c.id_categoria, c.nombre
-    HAVING p_uso = 'TODAS'
+    HAVING (p_uso = 'TODAS'
         OR (p_uso = 'CON PRODUCTOS' AND COUNT(p.id_producto) > 0)
-        OR (p_uso = 'SIN PRODUCTOS' AND COUNT(p.id_producto) = 0)
+        OR (p_uso = 'SIN PRODUCTOS' AND COUNT(p.id_producto) = 0))
+       AND (p_solo_stock_bajo = 0 OR productos_stock_bajo > 0)
     ORDER BY c.nombre ASC;
 END $$
 
--- [Semana 25] Reporte de proveedores con filtros
+-- [Semana 25] Reporte de proveedores con filtros - Neyra
 DROP PROCEDURE IF EXISTS sp_proveedores_filtrar_multinivel $$
 CREATE PROCEDURE sp_proveedores_filtrar_multinivel(
     IN p_telefono VARCHAR(20),
@@ -1343,7 +1346,7 @@ BEGIN
     ORDER BY pr.razon_social ASC;
 END $$
 
--- [Semana 25] Reporte de clientes con filtros
+-- [Semana 25] Reporte de clientes con filtros - Caicay
 DROP PROCEDURE IF EXISTS sp_clientes_filtrar_multinivel $$
 CREATE PROCEDURE sp_clientes_filtrar_multinivel(
     IN p_tipo_documento VARCHAR(5),
@@ -1368,7 +1371,7 @@ DELIMITER ;
 
 DELIMITER $$
 
--- [Semana 27] Tablero: estadisticas inventario
+-- [Semana 27] Tablero: estadisticas inventario - Rioja + Soto
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_inventario $$
 CREATE PROCEDURE sp_dashboard_estadisticas_inventario(
     IN p_categoria_id    INT,
@@ -1391,7 +1394,7 @@ BEGIN
       AND (p_solo_stock_bajo = 0 OR p.stock_actual <= p.stock_minimo);
 END $$
 
--- [Semana 27] Tablero: productos por categoria
+-- [Semana 27] Tablero: productos por categoria - Rioja + Soto
 DROP PROCEDURE IF EXISTS sp_dashboard_productos_por_categoria $$
 CREATE PROCEDURE sp_dashboard_productos_por_categoria(
     IN p_categoria_id    INT,
@@ -1419,7 +1422,7 @@ DELIMITER ;
 
 DELIMITER $$
 
--- [Semana 27] Tablero: estadisticas empleados
+-- [Semana 27] Tablero: estadisticas empleados - Tejeda
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_empleados $$
 CREATE PROCEDURE sp_dashboard_estadisticas_empleados(
     IN p_rol VARCHAR(20),
@@ -1442,7 +1445,7 @@ BEGIN
       AND (p_solo_activos = 0 OR es_activo = 1);
 END $$
 
--- [Semana 27] Tablero: estadisticas proveedores
+-- [Semana 27] Tablero: estadisticas proveedores - Neyra
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_proveedores $$
 CREATE PROCEDURE sp_dashboard_estadisticas_proveedores(
     IN p_tipo VARCHAR(20),
@@ -1467,7 +1470,7 @@ BEGIN
            OR EXISTS (SELECT 1 FROM compras c WHERE c.proveedor_id = pr.id_proveedor));
 END $$
 
--- [Semana 27] Tablero: estadisticas clientes
+-- [Semana 27] Tablero: estadisticas clientes - Caicay
 DROP PROCEDURE IF EXISTS sp_dashboard_estadisticas_clientes $$
 CREATE PROCEDURE sp_dashboard_estadisticas_clientes(
     IN p_tipo_documento VARCHAR(5),
@@ -1491,7 +1494,7 @@ END $$
 
 DELIMITER ;
 
--- [Semana 29] Usuario administrador personal (opcional)
+-- [Semana 29] Usuario administrador personal (opcional) - Rioja
 INSERT INTO empleados (clave_hash, es_activo, dni, nombres, apellidos, rol)
 VALUES ('$2b$12$IRCxWK5p54uqyVXorhYRJ.BGoArL5Rk89uJkD/WS3F76CfDDc.WXG', 1,
         '60884341', 'Alejandro', 'Rioja', 'ADMINISTRADOR')
