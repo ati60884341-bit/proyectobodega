@@ -2,7 +2,7 @@
 PySide6 + MySQL · MVC + DAO · modelo `rioja-biblioteca`. Cada bloque lleva su comentario `# [Semana N]`.
 
 ## Cómo ejecutar
-1. MySQL Workbench, en orden: `sql/01_bd_bodega.sql` → `02_procedimientos.sql` → `03_procedimientos_s20_s23.sql` → `04_dashboard_s27.sql` → `05_reportes_s25_s26.sql`
+1. MySQL Workbench: abra `sql/procedimientos_bodega.sql` y ejecútelo completo (rayo ⚡). Es un solo script con la base, los procedimientos y los datos de prueba, cada parte marcada con su `[Semana N]`.
 2. `python -m venv .venv` → `.venv\Scripts\Activate.ps1` → `pip install -r requirements.txt`
 3. Tu contraseña de MySQL en `src/database/conexion_bd.py`
 4. `python src/main.py` → DNI **12345678** / **admin123** (ADMINISTRADOR) · 87654321 / caja123 (CAJERO: no ve Empleados)
